@@ -189,3 +189,50 @@ def test_read_404_429_missing_facts_and_empty_return_unclear() -> None:
         )[0].stance
         == "unclear"
     )
+
+
+def test_read_negated_ipo_claim_is_unclear() -> None:
+    call = Call(route_id="finnhub:get:/stock/profile2", query={"symbol": "AAPL"})
+    res = CallResult(
+        call=call, ok=True, status=200, body={"name": "Apple Inc", "ipo_date": "1980-12-12"}
+    )
+    claim = Claim(
+        id="c1",
+        text="Apple Inc. (AAPL) did not go public in 1980.",
+        start=0,
+        end=44,
+        kind="company",
+        facts={"name": "Apple Inc.", "ticker": "AAPL", "field": "ipo_date", "value": "1980"},
+    )
+    assert company.read(claim, [res])[0].stance == "unclear"
+
+
+def test_read_gleif_dotted_legal_suffix_matches() -> None:
+    gleif_call = Call(
+        route_id="gleif:get:/lei-records", query={"filter[entity.legalName]": "CD PROJEKT"}
+    )
+    pl_res = CallResult(
+        call=gleif_call,
+        ok=True,
+        status=200,
+        body={
+            "data": [
+                {
+                    "id": "PL123",
+                    "attributes": {
+                        "entity": {
+                            "legalName": {"name": "CD PROJEKT S.A."},
+                            "status": "ACTIVE",
+                            "legalAddress": {"country": "PL"},
+                        }
+                    },
+                }
+            ]
+        },
+    )
+    assert (
+        company.read(
+            _claim({"name": "CD PROJEKT", "field": "country", "value": "Poland"}), [pl_res]
+        )[0].stance
+        == "supports"
+    )

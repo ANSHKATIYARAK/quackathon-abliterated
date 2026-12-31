@@ -65,13 +65,24 @@ _CURRENCY_WORDS = {
 _CODE_RE = re.compile(r"\b(USD|EUR|GBP|INR|JPY|CNY|CAD|AUD|CHF|HKD|SGD|KRW|TWD|SEK|DKK|NOK|BRL)\b")
 # Prices move all day, so only a big difference proves a live value wrong.
 _MOVES = 0.25
+_NEGATION_RE = re.compile(
+    r"\b(?:not|never|didn'?t|did\s+not|doesn'?t|does\s+not|isn'?t|is\s+not|wasn'?t|was\s+not|no\s+longer)\b",
+    re.IGNORECASE,
+)
 
 
 def _strip_suffixes(text: str) -> str:
-    tokens = fold(text).split()
+    compact = re.sub(r"\b([a-z])\.([a-z])\.?(?=\s|$)", r"\1\2", text, flags=re.IGNORECASE)
+    tokens = fold(compact).split()
     while len(tokens) > 1 and tokens[-1] in _LEGAL_SUFFIXES:
         tokens.pop()
     return " ".join(tokens)
+
+
+def _is_negated(claim: Claim) -> bool:
+    name = (claim.facts.get("name") or "").strip()
+    text = re.sub(re.escape(name), "", claim.text, flags=re.IGNORECASE) if name else claim.text
+    return bool(_NEGATION_RE.search(text))
 
 
 def _same_company(claimed: str, actual: str) -> bool:
@@ -277,6 +288,12 @@ def _wrong_company(claim: Claim, profile: dict[str, Any]) -> list[Evidence] | No
 
 
 def _read_gleif(claim: Claim, result: CallResult, field: str) -> list[Evidence]:
+    if _is_negated(claim):
+        return _unclear(
+            GLEIF_SOURCE,
+            "This claim is negated, so we can't settle it from a direct field match.",
+            GLEIF_URL,
+        )
     name = (claim.facts.get("name") or "").strip()
     value = (claim.facts.get("value") or "").strip()
     if not name or not value:
@@ -366,6 +383,12 @@ def _read_gleif(claim: Claim, result: CallResult, field: str) -> list[Evidence]:
 
 
 def _read_finnhub_profile(claim: Claim, result: CallResult, field: str) -> list[Evidence]:
+    if _is_negated(claim):
+        return _unclear(
+            FINNHUB_SOURCE,
+            "This claim is negated, so we can't settle it from a direct field match.",
+            FINNHUB_URL,
+        )
     value = (claim.facts.get("value") or "").strip()
     if not value:
         return _unclear(FINNHUB_SOURCE, "Company claim is missing the value to check.", FINNHUB_URL)

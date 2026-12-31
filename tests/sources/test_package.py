@@ -291,3 +291,44 @@ def test_read_429_missing_facts_and_empty_return_unclear() -> None:
         package.read(gh_claim, [CallResult(call=gh_call, ok=True, status=200, body={})])[0].stance
         == "unclear"
     )
+
+
+def test_read_osv_zero_day_guarantee_is_unclear() -> None:
+    _, result = _load_sample("package_osv_lodash_clean.json")
+    _, registry = _load_sample("package_registry_left_pad.json")
+    claim = Claim(
+        id="c1",
+        text="The package left-pad 1.3.0 is guaranteed to be 100% free of any undiscovered zero-day bugs.",
+        start=0,
+        end=89,
+        kind="package",
+        facts={
+            "name": "left-pad",
+            "ecosystem": "npm",
+            "version": "1.3.0",
+            "field": "vulnerable",
+            "value": "false",
+        },
+    )
+    assert package.read(claim, [result, registry])[0].stance == "unclear"
+
+
+def test_read_github_404_positive_exists_with_negated_slug() -> None:
+    call = Call(
+        route_id="github:get:/repos/{owner}/{repo}",
+        path_params={"owner": "facebook", "repo": "this-repo-does-not-exist-xyz"},
+    )
+    res = CallResult(call=call, ok=False, status=404, body={"message": "Not Found"})
+    claim = Claim(
+        id="c1",
+        text="The GitHub repository facebook/this-repo-does-not-exist-xyz exists.",
+        start=0,
+        end=67,
+        kind="package",
+        facts={
+            "repo": "facebook/this-repo-does-not-exist-xyz",
+            "field": "exists",
+            "value": "false",
+        },
+    )
+    assert package.read(claim, [res])[0].stance == "contradicts"
