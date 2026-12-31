@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: receipts
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PRODUCK_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        sync: false
+      - key: RECEIPTS_DISABLE_EXA
+        value: "0"

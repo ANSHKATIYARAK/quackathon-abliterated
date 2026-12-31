@@ -1,6 +1,8 @@
 """Find passages on the web: Exa first, Tavily if Exa fails, Firecrawl to read whole pages."""
 
+import json
 import math
+import os
 import re
 from collections import Counter
 from collections.abc import Awaitable, Callable
@@ -35,28 +37,45 @@ class Page:
     date: str | None = None
 
 
-async def search(query: str, call: Caller) -> list[Page]:
-    contents = {"highlights": True, "text": {"maxCharacters": 3000}}
-    body = {"query": query, "numResults": 6, "contents": contents}
-    result = await call(Call(route_id=EXA, body=body), None)
-    pages = exa_pages(result)
-    if pages:
-        return pages
-    result = await call(Call(route_id=TAVILY, body={"query": query}), EXA)
+async def search(query: str, call: Caller, *, disable_exa: bool = False) -> list[Page]:
+    """Tavily only counts as a fallback when Exa was really tried and gave nothing."""
+    exa_disabled = disable_exa or os.environ.get("RECEIPTS_DISABLE_EXA") == "1"
+    if not exa_disabled:
+        contents = {"highlights": True, "text": {"maxCharacters": 3000}}
+        body = {"query": query, "numResults": 6, "contents": contents}
+        result = await call(Call(route_id=EXA, body=body), None)
+        pages = exa_pages(result)
+        if pages:
+            return pages
+    fallback_for = None if exa_disabled else EXA
+    result = await call(Call(route_id=TAVILY, body={"query": query}), fallback_for)
     return tavily_pages(result)
 
 
 async def read_page(page: Page, call: Caller) -> Page | None:
     """Fetch the whole page. Firecrawl can answer 200 even when the page did not load."""
-    result = await call(Call(route_id=FIRECRAWL, body={"url": page.url}), None)
+    result = await call(
+        Call(route_id=FIRECRAWL, body={"url": page.url, "excludeTags": ["nav"]}), None
+    )
     data = _dict(_dict(result.body).get("data")) if result.ok else {}
     text = data.get("markdown")
+    if result.ok and isinstance(result.body, str):
+        text = cut_off_markdown(result.body)
     status = _dict(data.get("metadata")).get("statusCode")
     if not isinstance(text, str) or not text.strip():
         return None
     if isinstance(status, int) and status >= 400:
         return None
     return Page(url=page.url, text=text, title=page.title, date=page.date)
+
+
+def cut_off_markdown(body: str) -> str | None:
+    """Produck cuts replies at 50,000 characters, which breaks the JSON. Keep the text we got."""
+    found = re.search(r'"markdown"\s*:\s*"((?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^u])*)', body)
+    if not found:
+        return None
+    text = json.loads(f'"{found[1]}"', strict=False)
+    return text.encode("utf-16", "surrogatepass").decode("utf-16", "ignore")
 
 
 def exa_pages(result: CallResult) -> list[Page]:
@@ -153,6 +172,18 @@ def split_chunks(text: str) -> list[str]:
 
 def words(text: str) -> list[str]:
     return [w for w in re.findall(r"\w+(?:[.,]\d+)*", text.lower()) if len(w) > 1 or w.isdigit()]
+
+
+LINK = r"\[([^\]]*)\]\((?:[^()]|\([^()]*\))*\)"
+
+
+def plain_links(markdown: str) -> str:
+    """Drop images and menus, and keep only the words of links.
+
+    Only for text we check, never for quotes."""
+    text = re.sub("!" + LINK, "", markdown)
+    text = re.sub(rf"(?m)^\s*[-*+]\s*{LINK}\s*$", "", text)  # a list line that is only a link
+    return re.sub(r"\n{3,}", "\n\n", re.sub(LINK, r"\1", text))
 
 
 def site(url: str) -> str:
