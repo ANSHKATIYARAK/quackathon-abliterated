@@ -67,7 +67,10 @@ Copy value from the text. Never fill in a value the text does not say. If a fiel
 part of what the claim says, such as a plan, a promise or a guarantee, use general.
 Keep words that change a number, such as "about", "over" or "less than", in value.
 If the text denies a value ("was not written by X", "never listed on Y"), put X or Y in value and add
-negated: "true". For exists, vulnerable and retracted, never use negated: set value to "false"."""
+negated: "true". For exists, vulnerable and retracted, never use negated: set value to "false".
+Always name what is checked with the keys field and value, never as a key of its own. For example:
+"zod 3.1.0 on npm is not vulnerable" gives {{"name": "zod", "ecosystem": "npm", "version": "3.1.0",
+"field": "vulnerable", "value": "false"}}"""
 
 
 class RawClaim(BaseModel):
@@ -160,11 +163,29 @@ def says_yes(text: str, facts: dict[str, str]) -> bool:
     return not denied
 
 
+def named_field(claim: RawClaim) -> dict[str, str]:
+    """Some models write {"retracted": "false"} where we ask for a field and a value."""
+    named = [k for k, v in claim.facts.items() if k in FIELDS[claim.kind] and v not in (None, "")]
+    named = [key for key in named if key in YES_NO] or named
+    if len(named) != 1:
+        return {}
+    value = claim.facts[named[0]]
+    return {
+        "field": named[0],
+        "value": str(value).lower() if isinstance(value, bool) else str(value),
+    }
+
+
 def tidy_facts(claim: RawClaim) -> tuple[Kind, dict[str, str]]:
     facts = {}
     for key, value in claim.facts.items():
         if key in FACTS[claim.kind] | {"negated"} and value not in (None, ""):
             facts[key] = str(value).lower() if isinstance(value, bool) else str(value)
+    if claim.kind != "general" and "field" not in facts:
+        facts |= named_field(claim)
+    is_repo_name = re.fullmatch(r"[\w.-]+/[\w.-]+", facts.get("name", ""))
+    if claim.kind == "package" and is_repo_name and not {"repo", "ecosystem"} & facts.keys():
+        facts["repo"] = facts["name"]
     if claim.kind != "general" and facts.get("field") not in FIELDS[claim.kind]:
         return "general", {"query": claim.text}
     denied = facts.pop("negated", "").lower() == "true"

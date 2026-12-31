@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from receipts.api import create_app
 from receipts.contracts import Call, CallResult, CheckResult, Claim, Evidence
 from receipts.engine import checker as checker_module
+from receipts.engine import split as split_module
 from receipts.engine.checker import Checker
 from receipts.engine.discover import Choice, Need, discover
 from receipts.engine.judge import Finding, Findings, combine, find_quote, is_about, keep_real_quotes
@@ -487,3 +488,47 @@ def test_a_source_can_name_a_backup_call(monkeypatch):
     verdict = asyncio.run(work.run())
     assert verdict.label == "supported"
     assert [c.fallback_for for c in verdict.calls] == [None, "a:get:/b"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "facts", "expected"),
+    [
+        (
+            "paper",
+            "The paper (DOI 10.1/x) has never been retracted.",
+            {"doi": "10.1/x", "retracted": "false"},
+            {"doi": "10.1/x", "field": "retracted", "value": "false"},
+        ),
+        (
+            "paper",
+            "The paper with DOI 10.1/x exists in OpenAlex.",
+            {"doi": "10.1/x", "exists": True, "venue": "OpenAlex"},
+            {"doi": "10.1/x", "field": "exists", "value": "true"},
+        ),
+        (
+            "package",
+            "The GitHub repository a/does-not-exist does not exist.",
+            {"name": "a/does-not-exist", "exists": False},
+            {
+                "name": "a/does-not-exist",
+                "repo": "a/does-not-exist",
+                "field": "exists",
+                "value": "false",
+            },
+        ),
+    ],
+)
+def test_a_field_written_as_its_own_key_is_understood(kind, text, facts, expected):
+    raw = split_module.RawClaim(text=text, kind=kind, facts=facts)
+    assert split_module.tidy_facts(raw) == (kind, expected)
+
+
+def test_a_flipped_or_unclear_field_is_still_left_to_the_web():
+    text = "The paper (DOI 10.1/x) has never been retracted."
+    raw = split_module.RawClaim(
+        text=text, kind="paper", facts={"doi": "10.1/x", "retracted": "true"}
+    )
+    assert split_module.tidy_facts(raw)[0] == "general"
+    facts = {"doi": "10.1/x", "year": "2015", "venue": "Nature"}
+    raw = split_module.RawClaim(text="It was in Nature in 2015.", kind="paper", facts=facts)
+    assert split_module.tidy_facts(raw)[0] == "general"
