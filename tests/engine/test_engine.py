@@ -149,6 +149,25 @@ def test_model_retries_and_fixes_its_format():
         asyncio.run(llm_client(401).ask("s", "u", Findings))
 
 
+def test_model_rate_limit_waits_as_long_as_it_is_told(monkeypatch):
+    waits = []
+
+    async def sleep(seconds):
+        waits.append(seconds)
+
+    monkeypatch.setattr("receipts.engine.llm.asyncio.sleep", sleep)
+    replies = [
+        httpx.Response(429, headers={"retry-after": "7"}),
+        httpx.Response(429),
+        httpx.Response(429, headers={"retry-after": "900"}),
+        httpx.Response(200, json={"choices": [{"message": {"content": '{"findings": []}'}}]}),
+    ]
+    transport = httpx.MockTransport(lambda _: replies.pop(0))
+    model = LLM("https://m/v1", "k", "m", transport=transport)
+    assert asyncio.run(model.ask("s", "u", Findings)).findings == []
+    assert waits == [0, 7, 8, 20]
+
+
 # --- whole checks ---
 
 
