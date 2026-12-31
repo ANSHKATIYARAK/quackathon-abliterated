@@ -21,11 +21,13 @@ from receipts.engine.discover import discover
 from receipts.engine.judge import combine, judge_passages
 from receipts.engine.llm import LLM, LLMError
 from receipts.engine.produck import Produck
+from receipts.engine.safety import clean_page
 from receipts.engine.split import split
-from receipts.engine.web import best_passages, read_page, search
+from receipts.engine.web import Page, best_passages, plain_links, read_page, search
 
 log = logging.getLogger("receipts")
 CLAIM_SECONDS = 75
+MAX_TEXT = 10_000
 Emit = Callable[[Event], Awaitable[None]]
 
 
@@ -34,9 +36,23 @@ class Checker:
         self._produck = produck
         self._llm = llm
 
-    async def run(self, check: CheckResult, emit: Emit, *, disable_exa: bool = False) -> None:
-        """Fill in `check` step by step. Always ends with a `done` or `error` event."""
+    async def run(
+        self,
+        check: CheckResult,
+        emit: Emit,
+        *,
+        url: str | None = None,
+        disable_exa: bool = False,
+    ) -> None:
+        """Fill in `check` step by step. Always ends with a `done` or `error` event.
+
+        With `url`, the text to check is read from that page first."""
         try:
+            if url:
+                check.text = await self._read(url)
+                if not check.text:
+                    message = "We couldn't read that page. Try pasting its text instead."
+                    return await self._fail(check, emit, message)
             check.claims = await split(check.text, self._llm)
             claims = [c.model_dump() for c in check.claims]
             await emit(Event(type="claims", data={"text": check.text, "claims": claims}))
@@ -51,6 +67,16 @@ class Checker:
         except Exception:
             log.exception("Check %s failed", check.id)
             await self._fail(check, emit, "Something went wrong on our side. Please try again.")
+
+    async def _read(self, url: str) -> str:
+        async def call(call: Call, _: str | None) -> CallResult:
+            return await self._produck.call(call)
+
+        page = await read_page(Page(url=url, text=""), call)
+        text = plain_links(clean_page(page.text)).strip() if page else ""
+        if len(text) <= MAX_TEXT:
+            return text
+        return text[: text.rfind(" ", 0, MAX_TEXT) if " " in text[:MAX_TEXT] else MAX_TEXT]
 
     async def _fail(self, check: CheckResult, emit: Emit, message: str) -> None:
         check.status, check.error = "failed", message
