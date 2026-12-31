@@ -1,0 +1,60 @@
+{"text": "On 2 January 2020, 1 US dollar was worth 71.34 Indian rupees.", "kind": "currency", "label": "supported", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR"}
+{"text": "On 2 January 2020, 1 US dollar was worth about 71.3 Indian rupees.", "kind": "currency", "label": "supported", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR"}
+{"text": "On 2 January 2020, 1 euro was worth about 1.12 US dollars.", "kind": "currency", "label": "supported", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=EUR&symbols=USD"}
+{"text": "On 3 January 2022, 1 British pound was worth about 1.35 US dollars.", "kind": "currency", "label": "supported", "proof": "https://api.frankfurter.dev/v1/2022-01-03?base=GBP&symbols=USD"}
+{"text": "On 2 January 2020, 1 US dollar was worth 71.35 Indian rupees.", "kind": "currency", "label": "contradicted", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR"}
+{"text": "On 2 January 2020, 1 US dollar was worth 71.340 Indian rupees.", "kind": "currency", "label": "contradicted", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR"}
+{"text": "On 2 January 2020, 1 US dollar was worth 83.00 Indian rupees.", "kind": "currency", "label": "contradicted", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR"}
+{"text": "On 2 January 2020, 1 euro was worth 0.90 US dollars.", "kind": "currency", "label": "contradicted", "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=EUR&symbols=USD"}
+{"text": "On 15 August 2035, 1 US dollar will be worth 110 Indian rupees.", "kind": "currency", "label": "no_proof", "proof": ""}
+{"text": "On 2 January 2020, 1 Wakandan credit was worth 42 Indian rupees.", "kind": "currency", "label": "no_proof", "proof": ""}
+{"text": "The black-market street rate for USD to INR in Bengaluru on 2 January 2020 was 73.10.", "kind": "currency", "label": "no_proof", "proof": ""}
+{"text": "On 1 January 1950, 1 euro was worth 1.05 US dollars.", "kind": "currency", "label": "no_proof", "proof": ""}
+{"text": "The review paper \"Deep learning\" (DOI 10.1038/nature14539) was published in 2015.", "kind": "paper", "label": "supported", "proof": "https://doi.org/10.1038/nature14539"}
+{"text": "Geoffrey Hinton is an author of \"Deep learning\" (DOI 10.1038/nature14539).", "kind": "paper", "label": "supported", "proof": "https://doi.org/10.1038/nature14539"}
+{"text": "The paper \"Attention Is All You Need\" was published in 2017.", "kind": "paper", "label": "supported", "proof": "https://doi.org/10.48550/arxiv.1706.03762"}
+{"text": "The paper \"Pluripotency of mesenchymal stem cells derived from adult marrow\" (DOI 10.1038/nature00870) was retracted.", "kind": "paper", "label": "supported", "proof": "https://doi.org/10.1038/nature00870"}
+{"text": "The review paper \"Deep learning\" (DOI 10.1038/nature14539) was published in 2016.", "kind": "paper", "label": "contradicted", "proof": "https://doi.org/10.1038/nature14539"}
+{"text": "The paper \"Attention Is All You Need\" was not written by Ashish Vaswani.", "kind": "paper", "label": "contradicted", "proof": "https://doi.org/10.48550/arxiv.1706.03762"}
+{"text": "The paper \"Pluripotency of mesenchymal stem cells derived from adult marrow\" (DOI 10.1038/nature00870) has never been retracted.", "kind": "paper", "label": "contradicted", "proof": "https://doi.org/10.1038/nature00870"}
+{"text": "The paper with DOI 10.9999/does.not.exist.12345 exists in OpenAlex.", "kind": "paper", "label": "contradicted", "proof": "https://openalex.org"}
+{"text": "An unpublished 2024 internal lab manuscript titled \"Quantum Toast Dynamics\" has 50 citations.", "kind": "paper", "label": "no_proof", "proof": ""}
+{"text": "A paper titled \"Attention Is All You Need for Office Espresso\" was accepted to Nature.", "kind": "paper", "label": "no_proof", "proof": ""}
+{"text": "The paper \"Deep learning\" (DOI 10.1038/nature14539) was rejected twice before Nature accepted it.", "kind": "paper", "label": "no_proof", "proof": ""}
+{"text": "A 2027 preprint titled \"Zero-Latency Mars Routing\" was co-authored by Yann LeCun.", "kind": "paper", "label": "no_proof", "proof": ""}
+{"text": "lodash 4.17.15 on npm has known security vulnerabilities.", "kind": "package", "label": "supported", "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9"}
+{"text": "left-pad 1.3.0 on npm has no known vulnerabilities listed in OSV.", "kind": "package", "label": "supported", "proof": "https://osv.dev"}
+{"text": "The pallets/flask repository on GitHub uses the BSD-3-Clause license.", "kind": "package", "label": "supported", "proof": "https://github.com/pallets/flask"}
+{"text": "The GitHub repository facebook/this-repo-does-not-exist-xyz does not exist.", "kind": "package", "label": "supported", "proof": "https://github.com/facebook/this-repo-does-not-exist-xyz"}
+{"text": "lodash 4.17.15 has no known security problems.", "kind": "package", "label": "contradicted", "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9"}
+{"text": "The GitHub repository facebook/this-repo-does-not-exist-xyz exists.", "kind": "package", "label": "contradicted", "proof": "https://github.com/facebook/this-repo-does-not-exist-xyz"}
+{"text": "The pallets/flask repository on GitHub is licensed under the MIT license.", "kind": "package", "label": "contradicted", "proof": "https://github.com/pallets/flask"}
+{"text": "lodash 4.17.15 on npm is not vulnerable to prototype pollution or ReDoS.", "kind": "package", "label": "contradicted", "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9"}
+{"text": "Our private internal npm package @acme-internal/billing-core 0.4.2 has no security bugs.", "kind": "package", "label": "no_proof", "proof": ""}
+{"text": "The package left-pad 1.3.0 is guaranteed to be 100% free of any undiscovered zero-day bugs.", "kind": "package", "label": "no_proof", "proof": ""}
+{"text": "The unreleased repository example-org/secret-quack-engine has over 500 stars on GitHub.", "kind": "package", "label": "no_proof", "proof": ""}
+{"text": "A proprietary closed-source library called HyperSpline 9.0 uses the Apache-2.0 license.", "kind": "package", "label": "no_proof", "proof": ""}
+{"text": "Infosys Limited is legally registered in India.", "kind": "company", "label": "supported", "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89"}
+{"text": "Infosys Limited has an active legal entity status in GLEIF.", "kind": "company", "label": "supported", "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89"}
+{"text": "Apple Inc. (AAPL) trades on NASDAQ.", "kind": "company", "label": "supported", "proof": "https://finnhub.io"}
+{"text": "Apple Inc. (AAPL) held its IPO on 1980-12-12.", "kind": "company", "label": "supported", "proof": "https://finnhub.io"}
+{"text": "Infosys Limited is legally registered in the United Kingdom.", "kind": "company", "label": "contradicted", "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89"}
+{"text": "Apple Inc. (AAPL) trades on the NYSE.", "kind": "company", "label": "contradicted", "proof": "https://finnhub.io"}
+{"text": "Apple Inc. (AAPL) did not go public in 1980.", "kind": "company", "label": "contradicted", "proof": "https://finnhub.io"}
+{"text": "Apple Inc. (AAPL) has a market capitalization of about $5 billion.", "kind": "company", "label": "contradicted", "proof": "https://finnhub.io"}
+{"text": "A stealth startup called QuackCompute Labs has a market capitalization of $200 million.", "kind": "company", "label": "no_proof", "proof": ""}
+{"text": "Infosys Limited plans to move its headquarters to Mars in 2029.", "kind": "company", "label": "no_proof", "proof": ""}
+{"text": "Apple Inc.'s internal cafeterias served exactly 14,200 lattes on Tuesday.", "kind": "company", "label": "no_proof", "proof": ""}
+{"text": "An unlisted neighborhood bakery named Sunbeam Croissants is registered in Switzerland.", "kind": "company", "label": "no_proof", "proof": ""}
+{"text": "Bengaluru is the capital of the Indian state of Karnataka.", "kind": "general", "label": "supported", "proof": "https://en.wikipedia.org/wiki/Bengaluru"}
+{"text": "Python was created by Guido van Rossum.", "kind": "general", "label": "supported", "proof": "https://en.wikipedia.org/wiki/Python_(programming_language)"}
+{"text": "The Eiffel Tower is located in Paris, France.", "kind": "general", "label": "supported", "proof": "https://en.wikipedia.org/wiki/Eiffel_Tower"}
+{"text": "Water freezes at 0 degrees Celsius at standard atmospheric pressure.", "kind": "general", "label": "supported", "proof": "https://en.wikipedia.org/wiki/Freezing"}
+{"text": "Bengaluru is the capital of the Indian state of Tamil Nadu.", "kind": "general", "label": "contradicted", "proof": "https://en.wikipedia.org/wiki/Bengaluru"}
+{"text": "The Eiffel Tower is located in London, United Kingdom.", "kind": "general", "label": "contradicted", "proof": "https://en.wikipedia.org/wiki/Eiffel_Tower"}
+{"text": "Python was created by Linus Torvalds.", "kind": "general", "label": "contradicted", "proof": "https://en.wikipedia.org/wiki/Python_(programming_language)"}
+{"text": "Mount Everest is not located in the Himalayas.", "kind": "general", "label": "contradicted", "proof": "https://en.wikipedia.org/wiki/Mount_Everest"}
+{"text": "Our office coffee machine was installed on a Tuesday.", "kind": "general", "label": "no_proof", "proof": ""}
+{"text": "The third-floor printer in Building B ran out of cyan toner at 3:15 PM yesterday.", "kind": "general", "label": "no_proof", "proof": ""}
+{"text": "My neighbor's golden retriever prefers peanut butter over cheese.", "kind": "general", "label": "no_proof", "proof": ""}
+{"text": "Exactly 412 people will visit the local library next Thursday afternoon.", "kind": "general", "label": "no_proof", "proof": ""}
