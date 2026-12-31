@@ -19,7 +19,8 @@ uv sync
 uv run python -m pytest -q
 uv run ruff check .
 uv run ruff format .
-uv run python -m uvicorn receipts.mock_api:app --port 8000 --reload
+uv run python -m uvicorn receipts.mock_api:app --port 8000 --reload   # example data
+uv run python -m uvicorn receipts.api:app --port 8000               # the real engine, needs .env
 ```
 
 Use `python -m`, as shown. Windows can block the short versions.

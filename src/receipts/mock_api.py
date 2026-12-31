@@ -50,7 +50,8 @@ def events(check_id: str) -> StreamingResponse:
         def line(event: Event) -> str:
             return f"event: {event.type}\ndata: {json.dumps(event.data)}\n\n"
 
-        yield line(Event(type="claims", data={"claims": [c.model_dump() for c in result.claims]}))
+        claims = [c.model_dump() for c in result.claims]
+        yield line(Event(type="claims", data={"text": result.text, "claims": claims}))
         for verdict in result.verdicts:
             for call in verdict.calls:
                 await asyncio.sleep(0.5)

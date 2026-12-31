@@ -61,6 +61,8 @@ The engine fills `claim.facts`. Any key can be missing.
 
 The mock API already works this way, with example data.
 
+Highlight claims on the `text` from the `claims` event, not on what was typed, because hidden characters are removed first. Use `text.slice(start, end)`.
+
 ## Who does what
 
 | When | Ansh | Hudaifah | Anirudh |
