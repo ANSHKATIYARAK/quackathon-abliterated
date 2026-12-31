@@ -199,7 +199,9 @@ def backup(claim: Claim, results: list[CallResult]) -> list[Call]:
     page = f"{GITHUB_URL}/{params['owner']}/{params['repo']}"
     if results[0].call.route_id.endswith("/releases/latest"):
         page += "/releases/latest"
-    body = {"url": page, "onlyMainContent": False}
+    # Without the menus, file list and README, big pages stay under Produck's size limit.
+    skip = ["header", "footer", "nav", "table", "article"]
+    body = {"url": page, "onlyMainContent": False, "excludeTags": skip}
     return [Call(route_id="firecrawl:post:/scrape", body=body)]
 
 

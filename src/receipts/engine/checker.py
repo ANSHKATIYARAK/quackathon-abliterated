@@ -91,8 +91,8 @@ class Checker:
                 verdict = await work.run()
         except TimeoutError:
             verdict = work.verdict("We ran out of time before finding proof.")
-        except LLMError:
-            verdict = work.verdict("The AI model that reads the evidence didn't answer.")
+        except LLMError as error:
+            verdict = work.verdict(f"This wasn't fully checked. {error}.")
         except Exception:
             log.exception("Claim %s failed", claim.id)
             verdict = work.verdict("We couldn't finish checking this one.")

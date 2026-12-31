@@ -159,13 +159,26 @@ def test_model_rate_limit_waits_as_long_as_it_is_told(monkeypatch):
     replies = [
         httpx.Response(429, headers={"retry-after": "7"}),
         httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "23s"}]}}]'),
-        httpx.Response(429, headers={"retry-after": "900"}),
+        httpx.Response(429, headers={"retry-after": "60"}),
         httpx.Response(200, json={"choices": [{"message": {"content": '{"findings": []}'}}]}),
     ]
     transport = httpx.MockTransport(lambda _: replies.pop(0))
     model = LLM("https://m/v1", "k", "m", transport=transport)
     assert asyncio.run(model.ask("s", "u", Findings)).findings == []
     assert waits == [0, 7, 23, 35]
+
+
+def test_model_stops_at_once_when_the_daily_limit_is_used_up():
+    asked = []
+
+    def handle(request):
+        asked.append(request)
+        return httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "73053s"}]}}]')
+
+    model = LLM("https://m/v1", "k", "m", transport=httpx.MockTransport(handle))
+    with pytest.raises(LLMError, match="usage limit"):
+        asyncio.run(model.ask("s", "u", Findings))
+    assert len(asked) == 1
 
 
 # --- whole checks ---

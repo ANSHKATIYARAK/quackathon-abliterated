@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 T = TypeVar("T", bound=BaseModel)
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
 MAX_WAIT = 35.0
+MAX_PAUSE = 90.0  # a longer pause than this can't fit in one check
 
 
 class LLMError(Exception):
@@ -85,7 +86,10 @@ class LLM:
             if response.status_code not in RETRY_STATUS:
                 break
             if response.status_code == 429:  # per-minute limits need a longer pause
-                wait = min(retry_after(response) or wait * 4, MAX_WAIT)
+                asked = retry_after(response)
+                if asked and asked > MAX_PAUSE:  # a used-up daily limit, so waiting is no use
+                    raise LLMError("The AI model has reached its usage limit for now")
+                wait = min(asked or wait * 4, MAX_WAIT)
         raise LLMError(problem)
 
 

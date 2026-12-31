@@ -9,6 +9,7 @@ import pytest
 from receipts.contracts import CallResult, Claim
 from receipts.sources import company, currency, package, paper
 from receipts.sources.countries import country_code
+from receipts.sources.numbers import same_number
 
 SAMPLES = Path(__file__).resolve().parents[2] / "samples" / "api"
 SOURCES = {"company": company, "currency": currency, "package": package, "paper": paper}
@@ -365,3 +366,35 @@ def test_no_backup_when_github_answered() -> None:
     [call] = package.plan(claim)
     assert package.backup(claim, [CallResult(call=call, ok=True, status=200, body={})]) == []
     assert package.backup(claim, [CallResult(call=call, ok=False, status=404)]) == []
+
+
+@pytest.mark.parametrize(
+    ("claimed", "actual", "matches"),
+    [
+        ("over 100,000", 251_700, True),
+        ("more than 900k", 251_700, False),
+        ("at least 5 million", 5_000_000, True),
+        ("under 80", 95.0, False),
+        ("less than $4 trillion", 3.1e12, True),
+        ("100k+", 251_700, True),
+        ("at most 10", 12, False),
+        (">= 10", 10, True),
+    ],
+)
+def test_numbers_with_a_limit(claimed: str, actual: float, matches: bool) -> None:
+    assert same_number(claimed, actual, live=True) is matches
+
+
+def test_a_live_number_just_past_its_limit_is_too_close_to_call() -> None:
+    with pytest.raises(ValueError, match="too close"):
+        same_number("over 100,000", 99_000, live=True)
+    assert same_number("over 100,000", 99_000) is False
+    with pytest.raises(ValueError, match="parse"):
+        same_number("over the moon", 5)
+
+
+def test_github_page_request_leaves_out_the_big_parts() -> None:
+    facts = {"repo": "facebook/react", "field": "stars", "value": "over 200,000"}
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts=facts)
+    [call] = package.backup(claim, [CallResult(call=package.plan(claim)[0], ok=False, status=403)])
+    assert {"table", "article"} <= set(call.body["excludeTags"])
