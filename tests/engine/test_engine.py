@@ -532,3 +532,17 @@ def test_a_flipped_or_unclear_field_is_still_left_to_the_web():
     facts = {"doi": "10.1/x", "year": "2015", "venue": "Nature"}
     raw = split_module.RawClaim(text="It was in Nature in 2015.", kind="paper", facts=facts)
     assert split_module.tidy_facts(raw)[0] == "general"
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ('The paper "Deep learning" was rejected twice before Nature accepted it.', "general"),
+        ('Nature was the first journal to accept the paper "Deep learning".', "general"),
+        ('The paper "Deep learning" was published in Nature.', "paper"),
+        ('The paper "Only the First Before Nature" was published in Nature.', "paper"),
+    ],
+)
+def test_a_claim_that_says_more_than_one_field_goes_to_the_web(text, kind):
+    facts = {"title": text.split('"')[1], "field": "venue", "value": "Nature"}
+    assert tidy_facts(RawClaim(text=text, kind="paper", facts=facts))[0] == kind

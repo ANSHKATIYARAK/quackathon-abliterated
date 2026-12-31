@@ -15,6 +15,12 @@ OVERCLAIM = re.compile(
     r"guarantee|\b100 ?%|\bundiscovered|\bzero-day|\b(plans?|planning|intends?|expected) to\b",
     re.IGNORECASE,
 )
+# Words that say more than one field can show: "rejected twice before", "the first author".
+SAYS_MORE = re.compile(
+    r"\b(rejected|twice|times|again|before|after|until|since|because|then|first|last|only|sole"
+    r"|lead|corresponding)\b",
+    re.IGNORECASE,
+)
 DENIAL = re.compile(
     r"\b(not|never|no longer|neither|nor|none|cannot|without|denies|denied)\b|n['\u2019]t\b",
     re.IGNORECASE,
@@ -203,7 +209,11 @@ def tidy_facts(claim: RawClaim) -> tuple[Kind, dict[str, str]]:
             return "general", {"query": claim.text}  # it may deny the value, so don't assume
     if claim.kind == "general":
         facts.setdefault("query", claim.text)
-    elif not is_in_text(claim.text, facts) or OVERCLAIM.search(claim.text):
+    elif (
+        not is_in_text(claim.text, facts)
+        or OVERCLAIM.search(claim.text)
+        or SAYS_MORE.search(without_names(claim.text, facts))
+    ):
         return "general", {"query": claim.text}
     return claim.kind, facts
 
