@@ -149,14 +149,20 @@ def test_read_retracted_paper_always_adds_warning() -> None:
 def test_read_doi_404_means_not_found() -> None:
     _, result = _load_sample("paper_openalex_not_found.json")
     ev_exists = paper.read(
-        _claim({"doi": "10.9999/does.not.exist.12345", "field": "exists", "value": "true"}),
+        _claim(
+            {"doi": "10.9999/does.not.exist.12345", "field": "exists", "value": "true"},
+            text="This DOI is in OpenAlex",
+        ),
         [result],
     )
     assert ev_exists[0].stance == "contradicts"
     assert "not found" in ev_exists[0].why.lower()
 
     ev_not_exists = paper.read(
-        _claim({"doi": "10.9999/does.not.exist.12345", "field": "exists", "value": "false"}),
+        _claim(
+            {"doi": "10.9999/does.not.exist.12345", "field": "exists", "value": "false"},
+            text="This DOI is in OpenAlex",
+        ),
         [result],
     )
     assert ev_not_exists[0].stance == "supports"

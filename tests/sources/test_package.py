@@ -48,7 +48,9 @@ def test_plan_osv_and_github_routes() -> None:
             }
         )
     )
-    assert len(osv_calls) == 1
+    assert len(osv_calls) == 2
+    assert osv_calls[1].route_id == "firecrawl:post:/scrape"
+    assert osv_calls[1].body == {"url": "https://registry.npmjs.org/lodash/4.17.15"}
     assert osv_calls[0].route_id == "osv:post:/v1/query"
     assert osv_calls[0].body == {
         "package": {"name": "lodash", "ecosystem": "npm"},
@@ -108,6 +110,7 @@ def test_read_osv_vulnerable_contradicted_and_supported() -> None:
 
 def test_read_osv_clean_empty_body_explains_not_proven_safe() -> None:
     _, result = _load_sample("package_osv_lodash_clean.json")
+    _, registry = _load_sample("package_registry_left_pad.json")
     ev = package.read(
         _claim(
             {
@@ -118,7 +121,7 @@ def test_read_osv_clean_empty_body_explains_not_proven_safe() -> None:
                 "value": "false",
             }
         ),
-        [result],
+        [result, registry],
     )
     assert ev[0].stance == "supports"
     assert "does not prove the package is safe" in ev[0].why.lower()

@@ -1,0 +1,30 @@
+{
+  "request": {
+    "route_id": "firecrawl:post:/scrape",
+    "body": {
+      "url": "https://registry.npmjs.org/@acme-internal%2Fbilling-core/0.4.2"
+    }
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "data": {
+        "markdown": "```json\n\"Not Found\"\n```",
+        "metadata": {
+          "cacheState": "miss",
+          "concurrencyLimited": false,
+          "contentType": "application/json",
+          "error": "Not Found",
+          "proxyUsed": "basic",
+          "scrapeId": "01a2cb90-5ee7-7156-b8de-817892b55208",
+          "sourceURL": "https://registry.npmjs.org/@acme-internal%2Fbilling-core/0.4.2",
+          "statusCode": 404,
+          "timezone": "America/New_York",
+          "url": "https://registry.npmjs.org/@acme-internal%2Fbilling-core/0.4.2"
+        }
+      },
+      "success": true
+    },
+    "latency_ms": 3000
+  }
+}

@@ -30,7 +30,6 @@ _ECOSYSTEM_MAP: dict[str, str] = {
 }
 
 _GITHUB_URL_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/", re.IGNORECASE)
-_NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 
 
 def _parse_bool(value: str) -> bool | None:
@@ -56,15 +55,98 @@ def _normalize_ecosystem(eco: str) -> str:
     return _ECOSYSTEM_MAP.get(stripped.lower(), stripped)
 
 
-def _normalize_version(ver: str) -> str:
-    return ver.strip().lstrip("vV")
+def _version(text: str) -> tuple[str, list[int]] | None:
+    """Split a tag into what comes before the version and its numbers: "vite@1.2.3" ->
+    ("vite", [1, 2, 3]). None for pre-releases and anything else we can't compare safely."""
+    match = re.fullmatch(
+        r"(.*?)[\s@/_-]*(?:\bv|(?<=[\s@/_-])v)?(\d+(?:\.\d+)*)", text.strip(), re.IGNORECASE
+    )
+    if not match:
+        return None
+    before = match[1].strip(" @/_-").lower()
+    if re.search(r"\d", before):
+        return None
+    return before, [int(part) for part in match[2].split(".")]
 
 
-def _normalize_license(text: str) -> str:
-    cleaned = _NON_ALNUM_RE.sub(" ", text.lower()).strip()
-    if cleaned.endswith(" license"):
-        cleaned = cleaned[: -len(" license")].strip()
-    return cleaned
+def _compare_versions(claimed: str, tag: str) -> bool | None:
+    """True or False when sure. "19" matches 19.2.3, because it names the whole 19 line."""
+    if claimed.strip().lower().lstrip("v") == tag.strip().lower().lstrip("v"):
+        return True
+    wanted, actual = _version(claimed), _version(tag)
+    if not wanted or not actual:
+        return None
+    short, full = wanted[1], actual[1]
+    full = full + [0] * (len(short) - len(full))
+    if full[: len(short)] == short:
+        return True
+    # A tag like "vite@1.2.3" can belong to another package in the same repository.
+    return False if actual[0] in {"", "v", "version", "release", "rel"} else None
+
+
+# Checked in order, so "Lesser General Public" is LGPL and not GPL.
+_LICENSE_FAMILIES = [
+    ("agpl", r"\bagpl|affero"),
+    ("lgpl", r"\blgpl|lesser general public"),
+    ("gpl", r"\bgpl|general public licen[sc]e"),
+    ("apache", r"\bapache"),
+    ("mit", r"\bmit\b"),
+    ("bsd", r"\bbsd"),
+    ("mpl", r"\bmpl|mozilla"),
+    ("isc", r"\bisc\b"),
+    ("epl", r"\bepl|eclipse"),
+    ("unlicense", r"\bunlicense"),
+    ("boost", r"\bboost|\bbsl 1"),
+    ("cc0", r"\bcc0"),
+]
+
+
+def _license(text: str) -> tuple[str, str] | None:
+    """ "Apache License, Version 2.0" -> ("apache", "2"). None if it isn't one known license."""
+    low = re.sub(r"[^a-z0-9.]+", " ", text.lower()).strip()
+    if re.search(r"\b(or|and|dual)\b", low.replace("new or revised", "3")):
+        return None
+    family = next((name for name, pattern in _LICENSE_FAMILIES if re.search(pattern, low)), None)
+    if family is None:
+        return None
+    if family == "cc0":
+        return family, ""
+    low = low.replace("new or revised", "3").replace("simplified", "2").replace("three", "3")
+    number = re.search(r"\d+(?:\.\d+)?", low.replace("two", "2"))
+    return family, number[0].removesuffix(".0") if number else ""
+
+
+def _compare_licenses(claimed: str, actual: list[str]) -> bool | None:
+    """True or False when sure. "BSD" matches BSD-3-Clause, but "BSD-2-Clause" does not."""
+    if claimed.strip().lower() in {name.strip().lower() for name in actual}:
+        return True
+    wanted = _license(claimed)
+    known = next((found for name in actual if (found := _license(name))), None)
+    if wanted is None or known is None:
+        return None
+    if wanted[0] != known[0]:
+        return False
+    return True if not wanted[1] or not known[1] else wanted[1] == known[1]
+
+
+def _registry_url(name: str, ecosystem: str, version: str) -> str | None:
+    """The official page that proves this package and version exist."""
+    if not version or not re.fullmatch(r"[\w.+-]+", version):
+        return None
+    if ecosystem == "npm" and re.fullmatch(r"(@[\w.~-]+/)?[\w.~-]+", name):
+        return f"https://registry.npmjs.org/{name.replace('/', '%2F')}/{version}"
+    if ecosystem == "PyPI" and re.fullmatch(r"[\w.-]+", name):
+        return f"https://pypi.org/pypi/{name}/{version}/json"
+    return None
+
+
+def _is_published(result: CallResult | None) -> bool:
+    """Firecrawl answers 200 even for a missing page, so check the page's own status."""
+    body = result.body if result and result.ok else None
+    data = body.get("data") if isinstance(body, dict) else None
+    if isinstance(data, dict) and isinstance(data.get("metadata"), dict):
+        return data["metadata"].get("statusCode") == 200
+    return False
 
 
 def plan(claim: Claim) -> list[Call]:
@@ -78,7 +160,11 @@ def plan(claim: Claim) -> list[Call]:
         version = (claim.facts.get("version") or "").strip()
         if version:
             body["version"] = version
-        return [Call(route_id="osv:post:/v1/query", body=body)]
+        calls = [Call(route_id="osv:post:/v1/query", body=body)]
+        page = _registry_url(name, ecosystem, version)
+        if page and _parse_bool(claim.facts.get("value") or "") is False:
+            calls.append(Call(route_id="firecrawl:post:/scrape", body={"url": page}))
+        return calls
 
     if field in {"latest_version", "license", "stars", "exists"}:
         parsed = _parse_repo(claim.facts.get("repo") or "")
@@ -121,7 +207,9 @@ def _unclear(
     ]
 
 
-def _read_osv(claim: Claim, result: CallResult) -> list[Evidence]:
+def _read_osv(
+    claim: Claim, result: CallResult, registry: CallResult | None = None
+) -> list[Evidence]:
     value = (claim.facts.get("value") or "").strip()
     claimed_vuln = _parse_bool(value) if value else None
     if claimed_vuln is None:
@@ -144,6 +232,14 @@ def _read_osv(claim: Claim, result: CallResult) -> list[Evidence]:
         quote = str(first.get("summary") or vid)
         url = f"{OSV_URL}/vulnerability/{vid}" if vid else OSV_URL
         count = len(vulns)
+        version = (claim.facts.get("version") or "").strip()
+        if not version:
+            return _unclear(
+                OSV_SOURCE,
+                f"OSV lists {count} problem(s) across all versions, and the claim names no version.",
+                url,
+                quote=quote,
+            )
         stance = "supports" if claimed_vuln else "contradicts"
         why = f"OSV lists {count} known security problem(s) for this package."
         return [
@@ -156,6 +252,13 @@ def _read_osv(claim: Claim, result: CallResult) -> list[Evidence]:
             )
         ]
 
+    if claimed_vuln is False and not _is_published(registry):
+        return _unclear(
+            OSV_SOURCE,
+            "OSV lists no problems, but we couldn't confirm that this package and version exist.",
+            OSV_URL,
+            quote="{}",
+        )
     if claimed_vuln is False:
         return [
             Evidence(
@@ -281,7 +384,14 @@ def _read_github(claim: Claim, result: CallResult, field: str) -> list[Evidence]
             return _unclear(GITHUB_SOURCE, "GitHub did not include a release tag.", url)
         pub = body.get("published_at")
         source_date = pub[:10] if isinstance(pub, str) and len(pub) >= 10 else None
-        matches = _normalize_version(value) == _normalize_version(tag)
+        matches = _compare_versions(value, tag)
+        if matches is None:
+            return _unclear(
+                GITHUB_SOURCE,
+                f"GitHub's latest release is {tag}, which can't be compared with {value}.",
+                url,
+                quote=f"tag_name: {tag}",
+            )
         stance = "supports" if matches else "contradicts"
         why = (
             f"GitHub's latest release is {tag}, matching {value}."
@@ -313,10 +423,15 @@ def _read_github(claim: Claim, result: CallResult, field: str) -> list[Evidence]
             spdx = ""
         if not spdx and not lic_name:
             return _unclear(GITHUB_SOURCE, "GitHub does not list a standard license.", url)
-        claimed_norm = _normalize_license(value)
-        candidates = {_normalize_license(x) for x in (spdx, lic_name) if x}
-        matches = bool(claimed_norm) and claimed_norm in candidates
         display = spdx or lic_name
+        matches = _compare_licenses(value, [x for x in (spdx, lic_name) if x])
+        if matches is None:
+            return _unclear(
+                GITHUB_SOURCE,
+                f"GitHub lists the license as {display}, which can't be compared with {value}.",
+                url,
+                quote=f"license: {display}",
+            )
         stance = "supports" if matches else "contradicts"
         why = (
             f"GitHub lists the license as {display}."
@@ -379,5 +494,5 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
 
     result = results[0]
     if field == "vulnerable":
-        return _read_osv(claim, result)
+        return _read_osv(claim, result, results[1] if len(results) > 1 else None)
     return _read_github(claim, result, field)

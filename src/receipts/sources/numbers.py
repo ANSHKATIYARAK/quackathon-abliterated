@@ -69,8 +69,10 @@ def _parse_claimed(claimed: str) -> tuple[Decimal, Decimal, int]:
     return mantissa, scale, decimals
 
 
-def same_number(claimed: str, actual: float, live: bool = False) -> bool:
-    """Return True if `actual` matches `claimed` at the claim's precision (or within 2% if live)."""
+def same_number(claimed: str, actual: float, live: bool = False, slack: float = 0) -> bool:
+    """Return True if `actual` matches `claimed` at the claim's precision (or within 2% if live).
+
+    `slack` allows an extra difference, in the same unit as `actual`."""
     mantissa, scale, decimals = _parse_claimed(claimed)
 
     if isinstance(actual, bool) or not isinstance(actual, (int, float, Decimal)):
@@ -88,6 +90,9 @@ def same_number(claimed: str, actual: float, live: bool = False) -> bool:
     scaled_actual = actual_dec / scale
     half_step = Decimal("0.5") * (Decimal(10) ** -decimals)
     if abs(scaled_actual - mantissa) <= half_step:
+        return True
+
+    if slack and abs(actual_dec - mantissa * scale) <= Decimal(str(slack)):
         return True
 
     if live and actual_dec != 0:

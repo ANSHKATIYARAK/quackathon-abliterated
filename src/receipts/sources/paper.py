@@ -7,6 +7,7 @@ from typing import Any
 
 from receipts.contracts import Call, CallResult, Claim, Evidence
 from receipts.sources.numbers import same_number
+from receipts.sources.text import fold
 
 SOURCE = "OpenAlex"
 DEFAULT_URL = "https://openalex.org"
@@ -14,7 +15,6 @@ RETRACTION_WARNING = "This paper was retracted"
 
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 _RETRACTED_PREFIX_RE = re.compile(r"^retracted(?:\s+article)?\s*:\s*", re.IGNORECASE)
-_NON_ALNUM_RE = re.compile(r"[^a-z0-9]+")
 
 _VENUE_ALIASES: dict[str, set[str]] = {
     "neurips": {
@@ -33,18 +33,31 @@ _VENUE_ALIASES: dict[str, set[str]] = {
 }
 
 
+# "neurips" and "neural information processing systems" both become "neurips".
+_VENUE_KEYS = {
+    re.sub(r"^(proceedings of the |advances in )", "", name): alias
+    for alias, names in _VENUE_ALIASES.items()
+    for name in names
+} | {"nips": "neurips", "neural information processing systems": "neurips"}
+
+
 def _normalize_doi(doi: str) -> str:
     cleaned = _DOI_PREFIX_RE.sub("", doi.strip()).strip()
     return f"https://doi.org/{cleaned}" if cleaned else ""
 
 
-def _normalize_text(text: str) -> str:
-    return _NON_ALNUM_RE.sub(" ", text.lower()).strip()
-
-
 def _normalize_title(title: str) -> str:
-    stripped = _RETRACTED_PREFIX_RE.sub("", title.strip())
-    return _normalize_text(stripped)
+    return fold(_RETRACTED_PREFIX_RE.sub("", title.strip()))
+
+
+def _same_title(claimed: str, actual: str) -> bool:
+    """Equal, or equal once a subtitle is left out."""
+    if _normalize_title(claimed) == _normalize_title(actual):
+        return True
+    main_claimed, main_actual = claimed.split(":")[0], actual.split(":")[0]
+    if (":" in claimed) == (":" in actual) or len(fold(main_claimed).split()) < 3:
+        return False
+    return _normalize_title(main_claimed) == _normalize_title(main_actual)
 
 
 def _parse_bool(value: str) -> bool | None:
@@ -119,64 +132,117 @@ def _extract_authors(work: dict[str, Any]) -> list[str]:
     return names
 
 
-def _author_matches(claimed_author: str, actual_authors: list[str]) -> str | None:
-    claimed_tokens = _normalize_text(claimed_author).split()
-    if not claimed_tokens:
-        return None
-    for actual in actual_authors:
-        actual_tokens = _normalize_text(actual).split()
-        if not actual_tokens:
+def _name_words(name: str) -> list[str]:
+    """ "LeCun, Y." -> ["y", "lecun"]"""
+    last, comma, first = name.partition(",")
+    return fold(f"{first} {last}" if comma else name).split()
+
+
+def _same_person(claimed: list[str], actual: list[str]) -> bool:
+    """Every claimed word is in the real name, or is an initial of it (either way round)."""
+    left, whole_word = list(actual), False
+    for word in claimed:
+        if word in left:
+            left.remove(word)
+            whole_word = whole_word or len(word) > 1
             continue
-        if all(tok in actual_tokens for tok in claimed_tokens):
-            return actual
-    return None
+        initial = next(
+            (w for w in left if w[0] == word[0] and 1 in (len(w), len(word))),
+            None,
+        )
+        if initial is None:
+            return False
+        left.remove(initial)
+    return whole_word
 
 
-def _venue_matches(claimed_venue: str, actual_venue: str) -> bool:
-    c_norm = _normalize_text(claimed_venue)
-    a_norm = _normalize_text(actual_venue)
-    if not c_norm or not a_norm:
-        return False
-    if c_norm == a_norm:
-        return True
-    if c_norm in _VENUE_ALIASES and a_norm in _VENUE_ALIASES[c_norm]:
-        return True
-    return a_norm in _VENUE_ALIASES and c_norm in _VENUE_ALIASES[a_norm]
+def _find_author(claimed: str, authors: list[str]) -> tuple[str | None, bool]:
+    """(the matching author, whether we're sure there is none)."""
+    words = _name_words(re.sub(r"\bet\.? al\b\.?", "", claimed, flags=re.IGNORECASE))
+    if not words:
+        return None, False
+    for author in authors:
+        if _same_person(words, _name_words(author)):
+            return author, False
+    # "Geoff Hinton" or "Le Cun" could still be one of them, so only a new surname is certain.
+    joined = "".join(words)
+    for author in authors:
+        surname = _name_words(author)[-1:]
+        if surname and (surname[0] in words or surname[0] in joined):
+            return None, False
+    return None, any(re.fullmatch(r"[a-z]{2,}", word) for word in words)
 
 
-def _select_work(claim: Claim, result: CallResult) -> dict[str, Any] | None:
+def _venue_key(venue: str) -> str:
+    key = fold(re.sub(r"\([^)]*\)", " ", venue))
+    key = re.sub(r"^(the |proceedings of |advances in |annual |\d+(st|nd|rd|th)? )+", "", key)
+    key = re.sub(r"( \d+)+$", "", key)
+    return _VENUE_KEYS.get(key, key)
+
+
+def _venues(work: dict[str, Any]) -> list[tuple[str, bool]]:
+    """Every place this work appeared, main one first, and whether it is only a repository."""
+    locations = work.get("locations")
+    found = []
+    for place in [
+        work.get("primary_location"),
+        *(locations if isinstance(locations, list) else []),
+    ]:
+        if not isinstance(place, dict):
+            continue
+        source = place.get("source") if isinstance(place.get("source"), dict) else {}
+        name = source.get("display_name") or place.get("raw_source_name")
+        if isinstance(name, str) and name.strip():
+            repository = source.get("type") == "repository" or fold(name).startswith("arxiv")
+            found.append((name, repository))
+    return found
+
+
+def _find_works(claim: Claim, result: CallResult) -> list[dict[str, Any]]:
+    """The work behind a DOI, or every search hit with the claimed title."""
     body = result.body
     if not isinstance(body, dict):
-        return None
+        return []
     if result.call.route_id == "openalex:get:/works/{id}":
-        return body if (body.get("id") or body.get("title") or body.get("display_name")) else None
+        return [body] if (body.get("id") or body.get("title") or body.get("display_name")) else []
 
     results = body.get("results")
-    if not isinstance(results, list):
-        return None
-    wanted_title = _normalize_title(claim.facts.get("title") or "")
-    if not wanted_title:
-        return None
-
-    matches: list[dict[str, Any]] = []
-    for item in results:
-        if not isinstance(item, dict):
-            continue
-        title = item.get("title") or item.get("display_name") or ""
-        if isinstance(title, str) and _normalize_title(title) == wanted_title:
-            matches.append(item)
-
-    if not matches:
-        return None
-    if len(matches) == 1:
-        return matches[0]
-
+    wanted = claim.facts.get("title") or ""
+    if not isinstance(results, list) or not _normalize_title(wanted):
+        return []
+    matches = [w for w in results if isinstance(w, dict) and _same_title(wanted, _title(w))]
     claimed_author = (claim.facts.get("author") or "").strip()
-    if claimed_author:
-        by_author = [m for m in matches if _author_matches(claimed_author, _extract_authors(m))]
-        if len(by_author) == 1:
-            return by_author[0]
-    return matches[0]
+    if claimed_author and claim.facts.get("field") != "author":
+        matches = [
+            w for w in matches if _find_author(claimed_author, _extract_authors(w))[0]
+        ] or matches
+    return matches
+
+
+def _title(work: dict[str, Any]) -> str:
+    title = work.get("title") or work.get("display_name")
+    return title if isinstance(title, str) else ""
+
+
+def _cited_by(work: dict[str, Any]) -> int:
+    count = work.get("cited_by_count")
+    return count if isinstance(count, int) else 0
+
+
+def _agree(options: list[tuple[dict[str, Any], list[Evidence]]]) -> list[Evidence]:
+    """Several papers share this title. Answer only if it doesn't matter which one is meant."""
+    options.sort(key=lambda option: -_cited_by(option[0]))
+    best = options[0][1]
+    if len({evidence[0].stance for _, evidence in options}) == 1:
+        return best
+    famous = _cited_by(options[0][0]) >= 10 * max(1, _cited_by(options[1][0]))
+    if famous and best[0].stance == "supports":
+        return best
+    return _unclear(
+        f"{len(options)} papers share this title and give different answers.",
+        url=best[0].url,
+        quote=best[0].quote,
+    )
 
 
 def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
@@ -198,6 +264,8 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
             raw_msg = str(result.body.get("message") or result.body.get("error") or "")
         if field == "exists":
             claimed_exists = _parse_bool(value) if value else True
+            if "openalex" not in claim.text.lower():
+                claimed_exists = None  # missing from OpenAlex doesn't mean it isn't real
             if claimed_exists is False:
                 return [
                     Evidence(
@@ -224,10 +292,26 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
         status_note = f"HTTP {result.status}" if result.status is not None else "a request error"
         return _unclear(f"OpenAlex could not be reached ({status_note}).")
 
-    work = _select_work(claim, result)
-    if work is None:
+    works = _find_works(claim, result)
+    if not works:
         return _unclear("No matching paper title was found in OpenAlex.")
 
+    by_doi = result.call.route_id == "openalex:get:/works/{id}"
+    title = (claim.facts.get("title") or "").strip()
+    if by_doi and title and not _same_title(title, _title(works[0])):
+        return _unclear(
+            f'This DOI belongs to a paper with another title: "{_title(works[0])}".',
+            url=_work_url(works[0]),
+            quote=_title(works[0]),
+            warnings=["The DOI and the title in this claim don't match"],
+        )
+    answers = [(work, _read_work(claim, work, field, value, by_doi)) for work in works]
+    return _agree(answers) if len(answers) > 1 else answers[0][1]
+
+
+def _read_work(
+    claim: Claim, work: dict[str, Any], field: str, value: str, by_doi: bool
+) -> list[Evidence]:
     url = _work_url(work)
     pub_date = work.get("publication_date")
     source_date = pub_date if isinstance(pub_date, str) and pub_date else None
@@ -289,6 +373,14 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
                 source_date=source_date,
                 warnings=warnings,
             )
+        if not matches and not by_doi and same_number(value, float(pub_year), slack=1):
+            return _unclear(
+                f"OpenAlex gives {pub_year}. Preprints and final versions often differ by a year.",
+                url=url,
+                quote=quote,
+                source_date=source_date,
+                warnings=warnings,
+            )
         stance = "supports" if matches else "contradicts"
         why = (
             f"OpenAlex gives {pub_year} as the publication year."
@@ -324,19 +416,29 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
                 source_date=source_date,
                 warnings=warnings,
             )
-        matched = _author_matches(claimed_author, authors)
-        if matched:
+        people = [p for p in re.split(r"\s+and\s+|\s*[&;]\s*", claimed_author) if p.strip()]
+        found = [_find_author(person, authors) for person in people]
+        names = [name for name, _ in found if name]
+        if people and len(names) == len(people):
             return [
                 Evidence(
                     source=SOURCE,
                     url=url,
-                    quote=matched,
+                    quote=", ".join(dict.fromkeys(names)),
                     stance="supports",
-                    why=f"OpenAlex lists {matched} as an author.",
+                    why=f"OpenAlex lists {' and '.join(dict.fromkeys(names))} as an author.",
                     source_date=source_date,
                     warnings=warnings,
                 )
             ]
+        if work.get("is_authors_truncated") or not any(certain for _, certain in found):
+            return _unclear(
+                f"We couldn't tell whether {claimed_author} is one of the authors.",
+                url=url,
+                quote=", ".join(authors),
+                source_date=source_date,
+                warnings=warnings,
+            )
         author_list = ", ".join(authors)
         return [
             Evidence(
@@ -358,22 +460,30 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
                 source_date=source_date,
                 warnings=warnings,
             )
-        primary = work.get("primary_location")
-        venue = None
-        if isinstance(primary, dict):
-            src = primary.get("source")
-            if isinstance(src, dict) and isinstance(src.get("display_name"), str):
-                venue = src["display_name"]
-            elif isinstance(primary.get("raw_source_name"), str):
-                venue = primary["raw_source_name"]
-        if not venue or not venue.strip():
+        venues = _venues(work)
+        if not venues:
             return _unclear(
                 "OpenAlex does not list a publication venue for this paper.",
                 url=url,
                 source_date=source_date,
                 warnings=warnings,
             )
-        matches = _venue_matches(value, venue)
+        wanted = _venue_key(value)
+        venue = next((name for name, _ in venues if _venue_key(name) == wanted), None)
+        matches = venue is not None
+        if venue is None:
+            venue, repository = venues[0]
+            ours, theirs = set(wanted.split()), set(_venue_key(venue).split())
+            # A preprint copy, an abbreviation or a partly matching name isn't proof against it.
+            short = "." in value or (value.isupper() and len(value) <= 8)
+            if repository or short or not ours or ours <= theirs or theirs <= ours:
+                return _unclear(
+                    f"OpenAlex lists the venue as {venue}, which may not rule out {value}.",
+                    url=url,
+                    quote=venue,
+                    source_date=source_date,
+                    warnings=warnings,
+                )
         stance = "supports" if matches else "contradicts"
         why = (
             f"OpenAlex lists the venue as {venue}."

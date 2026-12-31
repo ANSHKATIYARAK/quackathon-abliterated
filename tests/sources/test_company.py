@@ -52,8 +52,10 @@ def test_plan_routes_and_skips_finnhub_without_ticker() -> None:
     assert prof_calls[0].query == {"symbol": "AAPL"}
 
     quote_calls = company.plan(_claim({"ticker": "AAPL", "field": "stock_price", "value": "340"}))
-    assert len(quote_calls) == 1
-    assert quote_calls[0].route_id == "finnhub:get:/quote"
+    assert [c.route_id for c in quote_calls] == [
+        "finnhub:get:/quote",
+        "finnhub:get:/stock/profile2",
+    ]
 
     # Skip Finnhub when no ticker is present.
     assert (
