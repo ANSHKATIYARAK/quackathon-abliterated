@@ -9,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
+MAX_WAIT = 20.0
 
 
 class LLMError(Exception):
@@ -63,9 +64,10 @@ class LLM:
             "response_format": {"type": "json_object"},
         }
         problem = "The model did not answer"
-        for attempt in range(3):
-            if attempt:
-                await asyncio.sleep(self._backoff * 2 ** (attempt - 1))
+        wait = 0.0
+        for attempt in range(4):
+            await asyncio.sleep(wait)
+            wait = self._backoff * 2**attempt
             try:
                 async with self._limit:
                     response = await self._http.post(self._url, json=body)
@@ -81,7 +83,16 @@ class LLM:
             problem = f"The model API answered with status {response.status_code}"
             if response.status_code not in RETRY_STATUS:
                 break
+            if response.status_code == 429:  # per-minute limits need a longer pause
+                wait = min(retry_after(response) or wait * 4, MAX_WAIT)
         raise LLMError(problem)
+
+
+def retry_after(response: httpx.Response) -> float | None:
+    try:
+        return max(0.0, float(response.headers.get("retry-after", "")))
+    except ValueError:
+        return None
 
 
 def strip_fence(text: str) -> str:
