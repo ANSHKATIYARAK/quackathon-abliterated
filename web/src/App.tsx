@@ -20,6 +20,10 @@ import {
   parseShareId,
 } from "./utils";
 
+const POLL_MS = 2500;
+const MAX_MISSES = 10;
+const NOT_FOUND = "We could not find a check with that link. It may have expired.";
+
 type Phase = "idle" | "submitting" | "running" | "done" | "failed";
 
 export function App() {
@@ -37,24 +41,16 @@ export function App() {
   const [isSharedView, setIsSharedView] = useState(() => parseShareId(window.location.pathname) !== null);
 
   const eventSourceRef = useRef<EventSource | null>(null);
-  const pollTimerRef = useRef<number | null>(null);
+  const pollRef = useRef(0);
   const callCounterRef = useRef(0);
   const finishedRef = useRef(false);
-
-  const stopPolling = useCallback(() => {
-    if (pollTimerRef.current !== null) {
-      window.clearTimeout(pollTimerRef.current);
-      pollTimerRef.current = null;
-    }
-  }, []);
 
   const closeStream = useCallback(() => {
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
     }
-    stopPolling();
-  }, [stopPolling]);
+  }, []);
 
   const applyCheckResult = useCallback((result: CheckResult) => {
     setCheckId(result.id);
@@ -94,32 +90,72 @@ export function App() {
   }, []);
 
   const loadSnapshot = useCallback(
-    async (id: string, isFallback = false) => {
+    async (id: string, quiet = false): Promise<CheckResult | "missing" | null> => {
+      function fail(message: string) {
+        if (quiet) return;
+        setPhase("failed");
+        setErrorMsg(message);
+      }
       try {
         const resp = await fetch(`/api/checks/${encodeURIComponent(id)}`);
+        if (resp.status === 404) {
+          fail(NOT_FOUND);
+          return "missing";
+        }
         if (!resp.ok) {
-          if (resp.status === 404) {
-            setPhase("failed");
-            setErrorMsg("We could not find a check with that link. It may have expired.");
-          } else {
-            setPhase("failed");
-            setErrorMsg(`The Receipts API returned HTTP ${resp.status}.`);
-          }
+          fail(`The Receipts API returned HTTP ${resp.status}.`);
           return null;
         }
-        const data = (await resp.json()) as CheckResult;
-        applyCheckResult(data);
-        if (isFallback && data.status === "done") {
-          setStreamNotice("Live stream dropped, so we loaded the finished result.");
-        }
-        return data;
+        return (await resp.json()) as CheckResult;
       } catch {
-        setPhase("failed");
-        setErrorMsg("Cannot reach the Receipts API. Check that the server is running.");
+        fail("Cannot reach the Receipts API. Check that the server is running.");
         return null;
       }
     },
-    [applyCheckResult],
+    [],
+  );
+
+  const stopPolling = useCallback(() => {
+    pollRef.current += 1;
+  }, []);
+
+  // The live stream dropped: ask for the saved result until the check ends.
+  const pollUntilDone = useCallback(
+    async (id: string) => {
+      pollRef.current += 1;
+      const mine = pollRef.current;
+      let misses = 0;
+      setStreamNotice("Live updates dropped. Still checking…");
+      while (true) {
+        const snap = await loadSnapshot(id, true);
+        if (pollRef.current !== mine) return;
+        if (snap === "missing") {
+          setStreamNotice(null);
+          setPhase("failed");
+          setErrorMsg(NOT_FOUND);
+          return;
+        }
+        if (snap) {
+          misses = 0;
+          applyCheckResult(snap);
+          if (snap.status !== "running") {
+            setStreamNotice(null);
+            return;
+          }
+        } else {
+          misses += 1;
+          if (misses >= MAX_MISSES) {
+            setStreamNotice(null);
+            setPhase("failed");
+            setErrorMsg("Cannot reach the Receipts API. Check your connection and try again.");
+            return;
+          }
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, POLL_MS));
+        if (pollRef.current !== mine) return;
+      }
+    },
+    [applyCheckResult, loadSnapshot],
   );
 
   const openStream = useCallback(
@@ -181,22 +217,10 @@ export function App() {
         }
         if (finishedRef.current) return;
         closeStream();
-        setStreamNotice("Live stream disconnected. Checking for updates every 2.5s…");
-        const pollUntilDone = async () => {
-          const snap = await loadSnapshot(id, true);
-          if (!snap) return;
-          if (snap.status === "running" && !finishedRef.current) {
-            pollTimerRef.current = window.setTimeout(() => {
-              void pollUntilDone();
-            }, 2500);
-          } else {
-            stopPolling();
-          }
-        };
-        void pollUntilDone();
+        void pollUntilDone(id);
       });
     },
-    [closeStream, loadSnapshot, stopPolling],
+    [closeStream, pollUntilDone],
   );
 
   useEffect(() => {
@@ -204,15 +228,21 @@ export function App() {
     if (!shareId) return undefined;
     setIsSharedView(true);
     setPhase("running");
+    let left = false;
     void loadSnapshot(shareId).then((snap) => {
-      if (snap && snap.status === "running") {
+      if (left || !snap || snap === "missing") return;
+      applyCheckResult(snap);
+      if (snap.status === "running") {
+        setCalls([]); // the stream replays every call from the start
         openStream(shareId);
       }
     });
-    return () => closeStream();
-  }, [closeStream, loadSnapshot, openStream]);
-
-  useEffect(() => () => closeStream(), [closeStream]);
+    return () => {
+      left = true;
+      stopPolling();
+      closeStream();
+    };
+  }, [applyCheckResult, closeStream, loadSnapshot, openStream, stopPolling]);
 
   const trimmedLen = inputText.trim().length;
   const isTooLong = inputText.length > MAX_TEXT_LENGTH;
@@ -234,6 +264,7 @@ export function App() {
       return;
     }
 
+    stopPolling();
     closeStream();
     setPhase("submitting");
     setCheckId(null);
@@ -276,6 +307,7 @@ export function App() {
   }
 
   function handleResetToHome() {
+    stopPolling();
     closeStream();
     setIsSharedView(false);
     setPhase("idle");
