@@ -328,3 +328,40 @@ def test_a_vague_date_is_not_looked_up() -> None:
 @pytest.mark.parametrize("answer", ['{"data": {"cut o', None, 7, [], ["x"], [None], {}])
 def test_unexpected_replies_are_unclear(kind: str, facts: dict, answer: object) -> None:
     assert check(kind, facts, answer, answer).stance == "unclear"
+
+
+# GitHub limits Produck's shared address, so the public page is the backup.
+
+
+@pytest.mark.parametrize(
+    ("facts", "sample", "stance", "quote"),
+    [
+        ({"field": "license", "value": "MIT"}, "flask", "contradicts", "BSD-3-Clause license"),
+        ({"field": "license", "value": "BSD"}, "flask", "supports", "BSD-3-Clause license"),
+        ({"field": "exists", "value": "true"}, "flask", "supports", "GitHub - pallets/flask"),
+        ({"field": "stars", "value": "500"}, "flask", "contradicts", "stars"),
+        ({"field": "latest_version", "value": "3"}, "flask_release", "supports", "Release 3."),
+        ({"field": "exists", "value": "true"}, "not_found", "contradicts", "Page not found"),
+        ({"field": "license", "value": "MIT"}, "not_found", "unclear", ""),
+    ],
+)
+def test_github_page_is_the_backup(facts: dict, sample: str, stance: str, quote: str) -> None:
+    repo = "facebook/this-repo-does-not-exist-xyz" if sample == "not_found" else "pallets/flask"
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts=facts | {"repo": repo})
+    limited = CallResult(call=package.plan(claim)[0], ok=False, status=403)
+    [call] = package.backup(claim, [limited])
+    page = CallResult(call=call, ok=True, status=200, body=body(f"package_page_{sample}"))
+    [evidence] = package.read(claim, [page])
+    assert evidence.stance == stance
+    assert quote in evidence.quote
+    for broken in ("cut off", None, {}, {"data": {}}):
+        reply = CallResult(call=call, ok=True, status=200, body=broken)
+        assert package.read(claim, [reply])[0].stance == "unclear"
+
+
+def test_no_backup_when_github_answered() -> None:
+    facts = {"repo": "a/b", "field": "exists", "value": "true"}
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts=facts)
+    [call] = package.plan(claim)
+    assert package.backup(claim, [CallResult(call=call, ok=True, status=200, body={})]) == []
+    assert package.backup(claim, [CallResult(call=call, ok=False, status=404)]) == []

@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from receipts.contracts import Claim, Evidence, Label, Stance
 from receipts.engine.llm import LLM
 from receipts.engine.web import Passage
+from receipts.sources.text import fold
 
 SYSTEM = """You compare one claim with numbered passages from web pages.
 
@@ -47,10 +48,12 @@ async def judge_passages(claim: Claim, passages: list[Passage], llm: LLM) -> lis
     )
     user = f"<claim>{claim.text}</claim>\n\n<passages>\n{listed}\n</passages>"
     answer = await llm.ask(SYSTEM, user, Findings)
-    return keep_real_quotes(answer.findings, passages)
+    return keep_real_quotes(answer.findings, passages, claim.text)
 
 
-def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[Evidence]:
+def keep_real_quotes(
+    findings: list[Finding], passages: list[Passage], claim: str = ""
+) -> list[Evidence]:
     """The model picks quotes, so check each one is really in the passage. If not, drop it."""
     evidence = []
     for finding in findings:
@@ -59,6 +62,8 @@ def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[E
         passage = passages[finding.passage - 1]
         quote = find_quote(finding.quote, passage.text)
         if quote is None:
+            continue
+        if finding.stance == "contradicts" and not is_about(claim, passage):
             continue
         evidence.append(
             Evidence(
@@ -72,6 +77,15 @@ def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[E
             )
         )
     return evidence
+
+
+def is_about(claim: str, passage: Passage) -> bool:
+    """A page that never names anything from the claim can't prove the claim wrong."""
+    names = re.findall(r"[A-Z][\w'\u2019-]*(?: [A-Z][\w'\u2019-]*)*", claim)
+    names = [fold(re.sub(r"^(The|An?|On|In|Our|My|Its?|This|Exactly) ?", "", n)) for n in names]
+    names = [n for n in names if len(n) > 2]
+    page = f" {fold(passage.text + ' ' + passage.url)} "
+    return not names or any(f" {name} " in page for name in names)
 
 
 def find_quote(quote: str, text: str) -> str | None:

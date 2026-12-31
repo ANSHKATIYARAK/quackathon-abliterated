@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import unquote
 
 from receipts.contracts import Call, CallResult, Claim, Evidence
 from receipts.sources.numbers import same_number
@@ -186,6 +187,52 @@ def plan(claim: Claim) -> list[Call]:
         ]
 
     return []
+
+
+def backup(claim: Claim, results: list[CallResult]) -> list[Call]:
+    """GitHub limits how often Produck's shared address may ask. Read the public page instead."""
+    if not results or not results[0].call.route_id.startswith("github:"):
+        return []
+    if results[0].ok or results[0].status in {301, 404}:
+        return []
+    params = results[0].call.path_params
+    page = f"{GITHUB_URL}/{params['owner']}/{params['repo']}"
+    if results[0].call.route_id.endswith("/releases/latest"):
+        page += "/releases/latest"
+    body = {"url": page, "onlyMainContent": False}
+    return [Call(route_id="firecrawl:post:/scrape", body=body)]
+
+
+def _read_github_page(claim: Claim, result: CallResult, field: str) -> list[Evidence]:
+    """Turn the public page into the same answer the API gives, quoting the page."""
+    asked = str((result.call.body or {}).get("url") or "")
+    owner, repo = _parse_repo(asked) or ("", "")
+    data = result.body.get("data") if result.ok and isinstance(result.body, dict) else None
+    meta = data.get("metadata") if isinstance(data, dict) else None
+    if not isinstance(meta, dict) or not repo:
+        return _unclear(GITHUB_SOURCE, "GitHub's page could not be read.", asked or GITHUB_URL)
+    text, title = str(data.get("markdown") or ""), str(meta.get("title") or "")
+    url, status = str(meta.get("url") or asked), meta.get("statusCode")
+    quote, body = title, {"html_url": url}
+    if status == 200 and field == "exists":
+        body["full_name"] = "/".join(_parse_repo(url) or (owner, repo))
+    elif status == 200 and field == "latest_version" and "/releases/tag/" in url:
+        body["tag_name"] = unquote(url.split("/releases/tag/")[1])
+    elif status == 200 and field == "license":
+        found = re.search(r"^\W*\[?([\w.+-]+(?: [\w.+-]+){0,3}) license\]\(", text, re.MULTILINE)
+        if found:
+            quote, body["license"] = f"{found[1]} license", {"spdx_id": found[1]}
+    elif status == 200 and field == "stars":
+        found = re.search(r"\[?\**([\d.,]+k?)\**\s+stars\b", text)
+        if found:
+            quote = found[0].strip("[")
+            number = found[1].replace(",", "")
+            stars = float(number.rstrip("k")) * (1000 if number.endswith("k") else 1)
+            body["stargazers_count"] = round(stars)
+    call = Call(route_id="github:page", path_params={"owner": owner, "repo": repo})
+    answer = CallResult(call=call, ok=status == 200, status=status, body=body)
+    evidence = _read_github(claim, answer, field)
+    return [e.model_copy(update={"quote": quote if e.quote else ""}) for e in evidence]
 
 
 def _unclear(
@@ -495,4 +542,6 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
     result = results[0]
     if field == "vulnerable":
         return _read_osv(claim, result, results[1] if len(results) > 1 else None)
+    if result.call.route_id.startswith("firecrawl:"):
+        return _read_github_page(claim, result, field)
     return _read_github(claim, result, field)

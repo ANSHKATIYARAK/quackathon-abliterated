@@ -12,7 +12,7 @@ from receipts.contracts import Call, CallResult, CheckResult, Claim, Evidence
 from receipts.engine import checker as checker_module
 from receipts.engine.checker import Checker
 from receipts.engine.discover import Choice, Need, discover
-from receipts.engine.judge import Finding, Findings, combine, find_quote, keep_real_quotes
+from receipts.engine.judge import Finding, Findings, combine, find_quote, is_about, keep_real_quotes
 from receipts.engine.llm import LLM, LLMError
 from receipts.engine.safety import clean, clean_page, gives_orders
 from receipts.engine.settings import load
@@ -431,3 +431,46 @@ def test_yes_or_no_comes_from_the_text(field, text, yes):
 )
 def test_only_values_from_the_text_are_checked(text, kind, facts, kept):
     assert (tidy_facts(RawClaim(text=text, kind=kind, facts=facts))[0] == kind) is kept
+
+
+@pytest.mark.parametrize(
+    ("claim", "page", "about"),
+    [
+        (
+            "A startup called QuackCompute Labs is worth $200 million.",
+            "A startup with no name.",
+            False,
+        ),
+        ("Bengaluru is the capital of Kerala.", "The capital of Kerala is elsewhere.", True),
+        ("The Eiffel Tower is in London.", "Eiffel Tower, Paris", True),
+        ("water boils at 50 degrees", "It boils at 100 degrees.", True),
+    ],
+)
+def test_a_page_about_something_else_proves_nothing_wrong(claim, page, about):
+    assert is_about(claim, Passage("s", "https://s", page)) is about
+
+
+def test_a_doi_with_a_not_in_it_is_not_a_denial():
+    text = "The paper with DOI 10.9999/does.not.exist.12345 exists in OpenAlex."
+    facts = {"doi": "https://doi.org/10.9999/does.not.exist.12345", "field": "exists"}
+    assert says_yes(text, facts) is True
+
+
+def test_a_source_can_name_a_backup_call(monkeypatch):
+    first, spare = Call(route_id="a:get:/b"), Call(route_id="c:get:/d")
+    proof = Evidence(source="S", url="https://s", quote="q", stance="supports", why="w")
+    source = SimpleNamespace(
+        plan=lambda c: [first],
+        read=lambda c, r: [proof] if r[0].call == spare else [],
+        backup=lambda c, r: [spare],
+    )
+    monkeypatch.setattr(checker_module, "load_source", lambda kind: source)
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts={})
+
+    async def emit(_):
+        pass
+
+    work = checker_module.ClaimWork(claim, FakeProduck({}), FakeLLM(), emit)
+    verdict = asyncio.run(work.run())
+    assert verdict.label == "supported"
+    assert [c.fallback_for for c in verdict.calls] == [None, "a:get:/b"]

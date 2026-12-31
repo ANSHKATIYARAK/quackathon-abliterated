@@ -53,6 +53,7 @@ One paste can use several of these at once, and the page shows each call as it h
 
 - **A service is slow or down:** calls are retried with growing waits, and a `retry-after` answer is respected.
 - **Exa fails:** Tavily takes over, and the page says so.
+- **GitHub refuses:** its API limits shared addresses, so Receipts reads the public GitHub page instead.
 - **Every source fails:** the claim is marked "No proof" with the reason, never "Supported".
 - **The live connection drops:** the page keeps asking for the saved result until the check ends.
 - **Sources disagree:** official records beat web pages. If two equal sources disagree, we show the conflict and don't pick a side.

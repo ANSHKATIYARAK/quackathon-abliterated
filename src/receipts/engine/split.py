@@ -137,6 +137,7 @@ def without_names(text: str, facts: dict[str, str]) -> str:
     names = [facts[key] for key in ("repo", "name", "title", "doi") if key in facts]
     for name in sorted(names, key=len, reverse=True):
         text = re.sub(re.escape(name), " ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\S+[./_]\S+", " ", text)  # links, DOIs and repo names
     return re.sub(r"[\"\u201c][^\"\u201d]*[\"\u201d]", " ", text)
 
 

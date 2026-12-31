@@ -155,6 +155,12 @@ class ClaimWork:
             plan = source.plan(self.claim)
             results = await asyncio.gather(*(self.call(c) for c in plan))
             evidence = source.read(self.claim, list(results)) if results else []
+            # A source can name other calls to try when its first one failed.
+            spare = source.backup(self.claim, list(results)) if hasattr(source, "backup") else []
+            if spare and not settled(evidence):
+                failed = plan[0].route_id
+                again = await asyncio.gather(*(self.call(c, failed) for c in spare))
+                evidence = source.read(self.claim, list(again)) or evidence
             return turn_around(evidence) if self.claim.facts.get("negated") else evidence
         except Exception:
             log.exception("The %s source failed", self.claim.kind)

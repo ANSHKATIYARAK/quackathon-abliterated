@@ -1,0 +1,148 @@
+{
+ "request": {
+  "route_id": "firecrawl:post:/scrape",
+  "body": {
+   "url": "https://github.com/pallets/flask/releases/latest",
+   "onlyMainContent": false
+  }
+ },
+ "response": {
+  "route_id": "firecrawl:post:/scrape",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "data": {
+    "markdown": "\n\n## Navigation Menu\n\n[Homepage](https://github.com/)\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Freleases%2Ftag%2F3.1.3)\n\n- Products\n\n\n\n\n\n  - Platform\n\n    - [![](https://github.githubassets.com/assets/platform-025c223913033b6d.webp)![](https://github.githubassets.com/assets/platform-dark-5652b3fee35ced8b.webp)GitHubRepository hosting, code review, and collaboration](https://github.com/platform)\n    - [![](https://github.githubassets.com/assets/copilot-200a1ebea10c78ed.webp)![](https://github.githubassets.com/assets/copilot-dark-16171b0d3080e70f.webp)CopilotAI coding agent for tasks, projects, and automated work](https://github.com/features/copilot)\n\n  - Build & Ship\n\n    - [ActionsCI/CD and automation](https://github.com/features/actions)\n    - [Code QualityQuality analysis, fixes, and enforcement](https://github.com/features/code-quality)\n    - [CodespacesCloud development environments](https://github.com/features/codespaces)\n\n  - Secure\n\n    - [Code SecurityVulnerability detection and remediation](https://github.com/security/advanced-security/code-security)\n    - [Secret ProtectionSecret scanning and leak prevention](https://github.com/security/advanced-security/secret-protection)\n\n[All Features](https://github.com/features)\n\n- Developers\n\n\n\n\n\n  - Learn\n\n    - [Documentation](https://docs.github.com/en)\n    - [Training](https://learn.github.com/skills)\n    - [Certifications](https://learn.github.com/credentials)\n\n  - Build\n\n    - [Build with Copilot](https://github.com/features/ai)\n    - [Customize Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview)\n    - [Integrations](https://github.com/marketplace)\n\n  - Explore\n\n    - [Trending repos](https://github.com/trending)\n    - [GitHub Sponsors](https://github.com/open-source/sponsors)\n    - [Developer articles](https://github.com/resources/articles)\n\n  - Changelog\n\n    - [![](https://github.githubassets.com/assets/changelog-f3cfe2d3a6b4818b.webp)![](https://github.githubassets.com/assets/changelog-dark-8aa733db00350e61.webp)ChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.](https://github.blog/changelog/)\n\n- Businesses\n\n\n\n\n\n  - By Stage\n\n    - [Enterprises](https://github.com/enterprise)\n    - [Small and medium teams](https://github.com/team)\n    - [Startups](https://github.com/enterprise/startups)\n    - [Nonprofits](https://github.com/solutions/industry/nonprofits)\n\n  - By Industry\n\n    - [Healthcare](https://github.com/solutions/industry/healthcare)\n    - [Financial services](https://github.com/solutions/industry/financial-services)\n    - [Manufacturing](https://github.com/solutions/industry/manufacturing)\n    - [Government](https://github.com/solutions/industry/government)\n    - [See all industries](https://github.com/solutions/industry)\n\n  - Evaluate GitHub\n\n    - [Why GitHub](https://github.com/why-github)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Business insights](https://github.com/solutions/executive-insights)\n    - [Trust Center](https://github.com/trust-center)\n\n  - Add-ons\n\n    - [GitHub Advanced SecurityEnterprise-grade code security](https://github.com/security/advanced-security)\n    - [Copilot for businessEnterprise-grade AI features](https://github.com/features/copilot/copilot-business)\n    - [Premium SupportEnterprise-grade 24/7 support](https://github.com/enterprise/premium-support)\n\n- Resources\n\n\n\n\n\n  - Learn & Connect\n\n    - [Documentation](https://docs.github.com/en)\n    - [Resource center](https://github.com/resources)\n    - [Blog](https://github.blog/)\n    - [Events & webinars](https://github.com/resources/events)\n    - [Community Forum](https://github.com/orgs/community/discussions)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Integrations](https://github.com/marketplace)\n\n  - Support\n\n    - [Customer support](https://help.github.com/)\n    - [Training](https://learn.github.com/skills)\n    - [GitHub Status](https://www.githubstatus.com/)\n\n  - Company\n\n    - [About](https://github.com/about)\n    - [Partners](https://github.com/partners)\n    - [Changelog](https://github.blog/changelog/)\n\n  - GitHub Universe\n\n    - [![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)GitHub UniverseThe event for developers, by developers — talks, workshops, and what’s next for GitHub.](https://githubuniverse.com/)\n\n- [Pricing](https://github.com/pricing)\n\nSearch `/`\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask%2Freleases%2Ftag%2F3.1.3)\n\n[Sign up](https://github.com/signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E%2Freleases%2Fshow&source=header-repo&source_repo=pallets%2Fflask)\n\nAppearance settings\n\nYou signed in with another tab or window. [Reload](https://github.com/pallets/flask/releases/tag/3.1.3) to refresh your session.You signed out in another tab or window. [Reload](https://github.com/pallets/flask/releases/tag/3.1.3) to refresh your session.You switched accounts on another tab or window. [Reload](https://github.com/pallets/flask/releases/tag/3.1.3) to refresh your session.Dismiss alert\n\n{{ message }}\n\n1. [pallets](https://github.com/pallets)\n2. [flask](https://github.com/pallets/flask)\n\n## Repository navigation\n\n- [Code](https://github.com/pallets/flask)\n- [Issues1 (1)](https://github.com/pallets/flask/issues)\n- [Pull requests3 (3)](https://github.com/pallets/flask/pulls)\nOnly collaborators can create PRs- [Actions](https://github.com/pallets/flask/actions)\n- [Security and quality3 (3)](https://github.com/pallets/flask/security)\n- [Insights](https://github.com/pallets/flask/insights)\n\nMore items\n\n1. [Releases](https://github.com/pallets/flask/releases)\n2. [3.1.3](https://github.com/pallets/flask/releases/tag/3.1.3)\n\n# 3.1.3\n\n[Latest](https://github.com/pallets/flask/releases/latest)\n\n[Latest](https://github.com/pallets/flask/releases/latest)\n\nCompare\n\n# Choose a tag to compare\n\n## Sorry, something went wrong.\n\nFilter\n\nLoading\n\n## Sorry, something went wrong.\n\n### Uh oh!\n\nThere was an error while loading. [Please reload this page](https://github.com/pallets/flask/releases/tag/3.1.3).\n\n## No results found\n\n[View all tags](https://github.com/pallets/flask/tags)\n\n![@github-actions](https://avatars.githubusercontent.com/in/15368?s=40&v=4)[github-actions](https://github.com/apps/github-actions)\n\nreleased this\n\nFeb 19\n19 Feb 05:01\n\n\n·\n[103 commits](https://github.com/pallets/flask/compare/3.1.3...main)\nto main\nsince this release\n\n\n[3.1.3](https://github.com/pallets/flask/tree/3.1.3)\n\nThis tag was signed with the committer’s **verified signature**.\n\n\n[![](https://avatars.githubusercontent.com/u/1242887?s=64&v=4)](https://github.com/davidism)[davidism](https://github.com/davidism)\nDavid Lord\n\n\nGPG key ID: 43368A7AA8CC5926\n\nVerified\non Feb 18, 2026, 11:57 PM\n\n[Learn about vigilant mode](https://docs.github.com/github/authenticating-to-github/displaying-verification-statuses-for-all-of-your-commits).\n\n\n[`22d9247`](https://github.com/pallets/flask/commit/22d924701a6ae2e4cd01e9a15bbaf3946094af65)\n\nThis commit was signed with the committer’s **verified signature**.\n\n\n[![](https://avatars.githubusercontent.com/u/1242887?s=64&v=4)](https://github.com/davidism)[davidism](https://github.com/davidism)\nDavid Lord\n\n\nGPG key ID: 43368A7AA8CC5926\n\nVerified\non Feb 18, 2026, 10:42 PM\n\n[Learn about vigilant mode](https://docs.github.com/github/authenticating-to-github/displaying-verification-statuses-for-all-of-your-commits).\n\n\nThis is the Flask 3.1.3 security fix release, which fixes a security issue but does not otherwise change behavior and should not result in breaking changes compared to the latest feature release.\n\nPyPI: [https://pypi.org/project/Flask/3.1.3/](https://pypi.org/project/Flask/3.1.3/)\n\nChanges: [https://flask.palletsprojects.com/page/changes/#version-3-1-3](https://flask.palletsprojects.com/page/changes/#version-3-1-3)\n\n- The session is marked as accessed for operations that only access the keys but not the values, such as `in` and `len`. [GHSA-68rp-wp8r-4726](https://github.com/pallets/flask/security/advisories/GHSA-68rp-wp8r-4726)\n\nAssets4\n\n- [flask-3.1.3-py3-none-any.whl](https://github.com/pallets/flask/releases/download/3.1.3/flask-3.1.3-py3-none-any.whl)\n\n\n\nsha256:f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c\n\n\n\n101 KBFeb 182026-02-19T04:57:18Z\n\n- [flask-3.1.3.tar.gz](https://github.com/pallets/flask/releases/download/3.1.3/flask-3.1.3.tar.gz)\n\n\n\nsha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb\n\n\n\n741 KBFeb 182026-02-19T04:57:18Z\n\n- [Source code (zip)](https://github.com/pallets/flask/archive/refs/tags/3.1.3.zip)\n\nFeb 182026-02-19T04:56:48Z\n\n- [Source code (tar.gz)](https://github.com/pallets/flask/archive/refs/tags/3.1.3.tar.gz)\n\nFeb 182026-02-19T04:56:48Z\n\n\n👍6etiennelndr, wrolen-ems, jacklak-redstone, scottiecarver1989-stack, CNFeffery, and yomajo reacted with thumbs up emoji🎉12tarcysiobraz, shunianssy, jingz, BayramUysalBey, lirenjie95, bergpb, selasley, Raditya808, jacklak-redstone, gh640, and 2 more reacted with hooray emoji❤️8nicolaerario, jingz, jessielw, jacklak-redstone, semy4za, siccovansas, CNFeffery, and scottiecarver1989-stack reacted with heart emoji👀2jacklak-redstone and boytjuge reacted with eyes emoji\n\nAll reactions\n\n- 👍6 reactions\n- 🎉12 reactions\n- ❤️8 reactions\n- 👀2 reactions\n\n21 people reacted\n\n## Footer\n\n[GitHub Homepage](https://github.com/)\n© 2026 GitHub, Inc.\n\n\n### Footer navigation\n\n- [Terms](https://docs.github.com/site-policy/github-terms/github-terms-of-service)\n- [Privacy](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement)\n- [Security](https://github.com/security)\n- [Status](https://www.githubstatus.com/)\n- [Community](https://github.community/)\n- [Docs](https://docs.github.com/)\n- [Contact](https://support.github.com/?tags=dotcom-footer)\n- Manage cookies\n\n- Do not share my personal information\n\n\nYou can’t perform that action at this time.",
+    "metadata": {
+     "alternates": [
+      {
+       "href": "https://github.githubassets.com/favicons/favicon.png",
+       "type": "image/png"
+      }
+     ],
+     "analytics-location": "/<user-name>/<repo-name>/releases/show",
+     "apple-itunes-app": "app-id=1477376905, app-argument=https://github.com/pallets/flask/releases/tag/3.1.3",
+     "browser-errors-url": "https://api.github.com/_private/browser/errors",
+     "browser-stats-url": "https://api.github.com/_private/browser/stats",
+     "cacheState": "hit",
+     "cachedAt": "2026-12-30T02:48:41.705Z",
+     "color-scheme": "light dark",
+     "concurrencyLimited": false,
+     "contentType": "text/html; charset=utf-8",
+     "current-catalog-service-hash": "6f13f31f798a93a6b08d3be0727120e9af35851fac7b9c620d6cf9a70068c136",
+     "description": "The Python micro framework for building web applications. - Release 3.1.3 · pallets/flask",
+     "disable-turbo": "false",
+     "expected-hostname": "github.com",
+     "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+     "fb:app_id": "1401488693436528",
+     "fetch-nonce": "v2:aa4f212c-57bc-f907-9bf7-64a961890a65",
+     "github-keyboard-shortcuts": "repository,copilot",
+     "go-import": "github.com/pallets/flask git https://github.com/pallets/flask.git",
+     "google-site-verification": "Apib7-x98H0j5cPqHWwSMm6dNU4GmODRoqxLiDzdx9I",
+     "headings": [
+      {
+       "level": 2,
+       "text": "Navigation Menu"
+      },
+      {
+       "level": 2,
+       "text": "Repository navigation"
+      },
+      {
+       "level": 1,
+       "text": "3.1.3"
+      },
+      {
+       "level": 1,
+       "text": "Choose a tag to compare"
+      },
+      {
+       "level": 2,
+       "text": "Sorry, something went wrong."
+      },
+      {
+       "level": 2,
+       "text": "Sorry, something went wrong."
+      },
+      {
+       "level": 3,
+       "text": "Uh oh!"
+      },
+      {
+       "level": 2,
+       "text": "No results found"
+      },
+      {
+       "level": 2,
+       "text": "Footer"
+      },
+      {
+       "level": 3,
+       "text": "Footer navigation"
+      }
+     ],
+     "hostname": "github.com",
+     "hovercard-subject-tag": "repository:596892",
+     "html-safe-nonce": "f6a170905e37ff19528923af6816b09a95f27242d1703e744cb228ec70e8dc5c",
+     "language": "en",
+     "markdownSource": "html-conversion",
+     "octolytics-dimension-repository_id": "596892",
+     "octolytics-dimension-repository_is_fork": "false",
+     "octolytics-dimension-repository_network_root_id": "596892",
+     "octolytics-dimension-repository_network_root_nwo": "pallets/flask",
+     "octolytics-dimension-repository_nwo": "pallets/flask",
+     "octolytics-dimension-repository_public": "true",
+     "octolytics-dimension-user_id": "16748505",
+     "octolytics-dimension-user_login": "pallets",
+     "octolytics-url": "https://collector.github.com/github/collect",
+     "og:description": "This is the Flask 3.1.3 security fix release, which fixes a security issue but does not otherwise change behavior and should not result in breaking changes compared to the latest feature release.\nP...",
+     "og:image": "https://opengraph.githubassets.com/5c4a18630f575994e3f06ca9832eaa556e0d040267a3dd2ae0aca1a2ae5480a6/pallets/flask/releases/tag/3.1.3",
+     "og:image:alt": "This is the Flask 3.1.3 security fix release, which fixes a security issue but does not otherwise change behavior and should not result in breaking changes compared to the latest feature release.\nP...",
+     "og:image:height": "600",
+     "og:image:width": "1200",
+     "og:site_name": "GitHub",
+     "og:title": "Release 3.1.3 · pallets/flask",
+     "og:type": "object",
+     "og:url": "/pallets/flask/releases/tag/3.1.3",
+     "ogDescription": "This is the Flask 3.1.3 security fix release, which fixes a security issue but does not otherwise change behavior and should not result in breaking changes compared to the latest feature release.\nP...",
+     "ogImage": "https://opengraph.githubassets.com/5c4a18630f575994e3f06ca9832eaa556e0d040267a3dd2ae0aca1a2ae5480a6/pallets/flask/releases/tag/3.1.3",
+     "ogSiteName": "GitHub",
+     "ogTitle": "Release 3.1.3 · pallets/flask",
+     "ogUrl": "/pallets/flask/releases/tag/3.1.3",
+     "proxyUsed": "basic",
+     "react-import-map": "@github/wp-runtime,react,react-dom,react-dom/client,react-dom/profiling,react-is,react/compiler-runtime,react/jsx-dev-runtime,react/jsx-runtime,scheduler@0cac87bf44d4",
+     "react-profiling": "0",
+     "release": "651b0208a259f2892f88e06a5da8802b66cd2d8b",
+     "request-id": "D333:3A689A:1CD031:21B889:6B347108",
+     "route-action": "show",
+     "route-controller": "releases",
+     "route-pattern": "/:user_id/:repository/releases/tag/*name",
+     "scrapeId": "01a2cbc9-fcb3-74a0-8280-e948cf3bfb79",
+     "sourceURL": "https://github.com/pallets/flask/releases/latest",
+     "statusCode": 200,
+     "theme-color": "#1e2327",
+     "title": "Release 3.1.3 · pallets/flask · GitHub",
+     "turbo-body-classes": "logged-out env-production page-responsive",
+     "turbo-cache-control": "no-preview",
+     "twitter:card": "summary_large_image",
+     "twitter:description": "This is the Flask 3.1.3 security fix release, which fixes a security issue but does not otherwise change behavior and should not result in breaking changes compared to the latest feature release.\nP...",
+     "twitter:image": "https://opengraph.githubassets.com/5c4a18630f575994e3f06ca9832eaa556e0d040267a3dd2ae0aca1a2ae5480a6/pallets/flask/releases/tag/3.1.3",
+     "twitter:site": "@github",
+     "twitter:title": "Release 3.1.3 · pallets/flask",
+     "ui-target": "full",
+     "url": "https://github.com/pallets/flask/releases/tag/3.1.3",
+     "user-login": "",
+     "viewport": "width=device-width",
+     "visitor-hmac": "c96875f69f866f5886debe36b1b0d2171c762e758c67b30e5b237bb2b4cc6d29",
+     "visitor-payload": "eyJyZWZlcnJlciI6Imh0dHBzOi8vZ2l0aHViLmNvbS8iLCJyZXF1ZXN0X2lkIjoiRDMzMzozQTY4OUE6MUNEMDMxOjIxQjg4OTo2QjM0NzEwOCIsInZpc2l0b3JfaWQiOiI4NDU5NDQ5NzAzNDc5OTMxMTQ0IiwicmVnaW9uX2VkZ2UiOiJpYWQiLCJyZWdpb25fcmVuZGVyIjoiaWFkIn0="
+    }
+   },
+   "success": true
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 1589
+ }
+}
