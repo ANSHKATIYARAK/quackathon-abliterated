@@ -15,6 +15,20 @@ RETRACTION_WARNING = "This paper was retracted"
 
 _DOI_PREFIX_RE = re.compile(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", re.IGNORECASE)
 _RETRACTED_PREFIX_RE = re.compile(r"^retracted(?:\s+article)?\s*:\s*", re.IGNORECASE)
+_NEGATION_RE = re.compile(
+    r"\b(?:not|never|didn'?t|did\s+not|doesn'?t|does\s+not|isn'?t|is\s+not|wasn'?t|was\s+not|weren'?t|were\s+not|no\s+longer)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_negated(claim: Claim) -> bool:
+    text = claim.text
+    for key in ("title", "author", "doi"):
+        val = (claim.facts.get(key) or "").strip()
+        if val:
+            text = re.sub(re.escape(val), "", text, flags=re.IGNORECASE)
+    return bool(_NEGATION_RE.search(text))
+
 
 _VENUE_ALIASES: dict[str, set[str]] = {
     "neurips": {
@@ -250,6 +264,8 @@ def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
     value = (claim.facts.get("value") or "").strip()
     if not field:
         return _unclear("Paper claim is missing the field to check.")
+    if field in {"year", "author", "venue", "cited_by"} and _is_negated(claim):
+        return _unclear("This claim is negated, so we can't settle it from a direct field match.")
     if not results:
         return _unclear("No OpenAlex response was received.")
 
