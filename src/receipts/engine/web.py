@@ -1,6 +1,7 @@
 """Find passages on the web: Exa first, Tavily if Exa fails, Firecrawl to read whole pages."""
 
 import math
+import os
 import re
 from collections import Counter
 from collections.abc import Awaitable, Callable
@@ -35,13 +36,15 @@ class Page:
     date: str | None = None
 
 
-async def search(query: str, call: Caller) -> list[Page]:
-    contents = {"highlights": True, "text": {"maxCharacters": 3000}}
-    body = {"query": query, "numResults": 6, "contents": contents}
-    result = await call(Call(route_id=EXA, body=body), None)
-    pages = exa_pages(result)
-    if pages:
-        return pages
+async def search(query: str, call: Caller, *, disable_exa: bool = False) -> list[Page]:
+    exa_disabled = disable_exa or os.environ.get("RECEIPTS_DISABLE_EXA") == "1"
+    if not exa_disabled:
+        contents = {"highlights": True, "text": {"maxCharacters": 3000}}
+        body = {"query": query, "numResults": 6, "contents": contents}
+        result = await call(Call(route_id=EXA, body=body), None)
+        pages = exa_pages(result)
+        if pages:
+            return pages
     result = await call(Call(route_id=TAVILY, body={"query": query}), EXA)
     return tavily_pages(result)
 

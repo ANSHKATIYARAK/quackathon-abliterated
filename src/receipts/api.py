@@ -16,12 +16,13 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from receipts.contracts import CheckResult, Event
+from receipts.contracts import Call, CheckResult, Event
 from receipts.engine import settings
 from receipts.engine.checker import Checker
 from receipts.engine.llm import LLM
 from receipts.engine.produck import Produck
-from receipts.engine.safety import clean
+from receipts.engine.safety import clean, clean_page
+from receipts.engine.web import Page, read_page
 
 MAX_RUNNING = 5
 MAX_KEPT = 300
@@ -30,7 +31,20 @@ WEB = Path(__file__).parents[2] / "web" / "dist"
 
 
 class NewCheck(BaseModel):
-    text: str = Field(min_length=1, max_length=10_000)
+    text: str = Field(default="", max_length=10_000)
+    url: str | None = Field(default=None, max_length=2_048)
+    disable_exa: bool = False
+
+
+def _extract_url(new: NewCheck) -> str | None:
+    candidate = (new.url or "").strip()
+    if not candidate:
+        raw = new.text.strip()
+        if raw.startswith(("http://", "https://")) and not any(ch.isspace() for ch in raw):
+            candidate = raw
+    if candidate.startswith(("http://", "https://")):
+        return candidate
+    return None
 
 
 class Job:
@@ -106,7 +120,18 @@ def create_app(checker: Checker | None = None) -> FastAPI:
         if runner is None:
             missing = ", ".join(request.app.state.missing)
             raise HTTPException(503, f"The server isn't set up yet. Missing: {missing}")
-        text = clean(new.text).strip()
+        target_url = _extract_url(new)
+        if target_url:
+
+            async def _fetch(call: Call, _: str | None):
+                return await runner._produck.call(call)
+
+            fetched = await read_page(Page(url=target_url, text=""), _fetch)
+            if fetched is None or not fetched.text.strip():
+                raise HTTPException(422, f"Could not read text from {target_url}")
+            text = clean_page(fetched.text).strip()[:10_000]
+        else:
+            text = clean(new.text).strip()
         if not text:
             raise HTTPException(422, "There is no text to check")
         if len(tasks) >= MAX_RUNNING:
@@ -123,7 +148,7 @@ def create_app(checker: Checker | None = None) -> FastAPI:
         jobs[job.check.id] = job
         while len(jobs) > MAX_KEPT:
             jobs.popitem(last=False)
-        task = asyncio.create_task(runner.run(job.check, job.emit))
+        task = asyncio.create_task(runner.run(job.check, job.emit, disable_exa=new.disable_exa))
         tasks.add(task)
         task.add_done_callback(tasks.discard)
         return {"id": job.check.id}

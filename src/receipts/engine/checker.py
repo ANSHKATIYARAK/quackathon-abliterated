@@ -34,13 +34,15 @@ class Checker:
         self._produck = produck
         self._llm = llm
 
-    async def run(self, check: CheckResult, emit: Emit) -> None:
+    async def run(self, check: CheckResult, emit: Emit, *, disable_exa: bool = False) -> None:
         """Fill in `check` step by step. Always ends with a `done` or `error` event."""
         try:
             check.claims = await split(check.text, self._llm)
             claims = [c.model_dump() for c in check.claims]
             await emit(Event(type="claims", data={"text": check.text, "claims": claims}))
-            done = await asyncio.gather(*(self._claim(c, check, emit) for c in check.claims))
+            done = await asyncio.gather(
+                *(self._claim(c, check, emit, disable_exa=disable_exa) for c in check.claims)
+            )
             check.verdicts = list(done)
             check.status = "done"
             await emit(Event(type="done"))
@@ -54,8 +56,10 @@ class Checker:
         check.status, check.error = "failed", message
         await emit(Event(type="error", data={"message": message}))
 
-    async def _claim(self, claim: Claim, check: CheckResult, emit: Emit) -> Verdict:
-        work = ClaimWork(claim, self._produck, self._llm, emit)
+    async def _claim(
+        self, claim: Claim, check: CheckResult, emit: Emit, *, disable_exa: bool = False
+    ) -> Verdict:
+        work = ClaimWork(claim, self._produck, self._llm, emit, disable_exa=disable_exa)
         try:
             async with asyncio.timeout(CLAIM_SECONDS):
                 verdict = await work.run()
@@ -74,11 +78,20 @@ class Checker:
 class ClaimWork:
     """Everything that happens for one claim."""
 
-    def __init__(self, claim: Claim, produck: Produck, llm: LLM, emit: Emit):
+    def __init__(
+        self,
+        claim: Claim,
+        produck: Produck,
+        llm: LLM,
+        emit: Emit,
+        *,
+        disable_exa: bool = False,
+    ):
         self.claim = claim
         self.produck = produck
         self.llm = llm
         self.emit = emit
+        self.disable_exa = disable_exa
         self.calls: list[CallSummary] = []
         self.official: list[Evidence] = []
         self.web: list[Evidence] = []
@@ -122,7 +135,7 @@ class ClaimWork:
 
     async def _ask_the_web(self) -> list[Evidence]:
         query = self.claim.facts.get("query") or self.claim.text
-        pages = await search(query, self.call)
+        pages = await search(query, self.call, disable_exa=self.disable_exa)
         passages = best_passages(self.claim.text, pages)
         evidence = await judge_passages(self.claim, passages, self.llm)
         if settled(evidence) or not pages:
