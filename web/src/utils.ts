@@ -5,6 +5,35 @@ export const MAX_TEXT_LENGTH = 10_000;
 export const EXAMPLE_TEXT =
   'On 2 January 2020, 1 US dollar was worth about 71.34 Indian rupees. lodash 4.17.15 has no known security problems. The review paper "Deep learning" came out in 2015. Our office coffee machine was installed on a Tuesday.';
 
+export interface ExamplePreset {
+  id: string;
+  label: string;
+  text: string;
+}
+
+export const EXAMPLE_PRESETS: ExamplePreset[] = [
+  {
+    id: "mixed",
+    label: "Mixed example",
+    text: EXAMPLE_TEXT,
+  },
+  {
+    id: "retracted",
+    label: "Retracted paper",
+    text: 'The landmark stem cell paper "Pluripotency of mesenchymal stem cells derived from adult marrow" (DOI 10.1038/nature00870) was published in Nature in 2002 and has never been retracted. Meanwhile, the review paper "Deep learning" (DOI 10.1038/nature14539) came out in 2016.',
+  },
+  {
+    id: "package",
+    label: "Vulnerable package",
+    text: "lodash 4.17.15 on npm has no known security problems and is safe for production. The pallets/flask repository on GitHub is licensed under the MIT license.",
+  },
+  {
+    id: "finance",
+    label: "Company & currency",
+    text: "Infosys Limited is legally registered in the United Kingdom. Apple Inc. (AAPL) trades on NASDAQ and has a market capitalization of about $5 billion. On 2 January 2020, 1 US dollar was worth 71.35 Indian rupees.",
+  },
+];
+
 const SERVICE_NAMES: Record<string, string> = {
   frankfurter: "Frankfurter",
   openalex: "OpenAlex",

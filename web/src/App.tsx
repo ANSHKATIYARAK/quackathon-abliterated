@@ -14,6 +14,7 @@ import type {
 } from "./types";
 import {
   downloadReport,
+  EXAMPLE_PRESETS,
   EXAMPLE_TEXT,
   MAX_TEXT_LENGTH,
   parseShareId,
@@ -388,6 +389,23 @@ export function App() {
                 >
                   {inputText.length.toLocaleString()} / {MAX_TEXT_LENGTH.toLocaleString()}
                 </span>
+              </div>
+              <div className="preset-bar" aria-label="Curated sneaky examples">
+                <span className="preset-label mono-meta">Try a preset:</span>
+                {EXAMPLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className="btn-preset"
+                    onClick={() => {
+                      setInputText(preset.text);
+                      setErrorMsg(null);
+                    }}
+                    disabled={phase === "submitting"}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
             </form>
           </section>
