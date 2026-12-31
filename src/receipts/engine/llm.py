@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from typing import TypeVar
 
 import httpx
@@ -9,7 +10,7 @@ from pydantic import BaseModel, ValidationError
 
 T = TypeVar("T", bound=BaseModel)
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504, 529}
-MAX_WAIT = 20.0
+MAX_WAIT = 35.0
 
 
 class LLMError(Exception):
@@ -89,8 +90,12 @@ class LLM:
 
 
 def retry_after(response: httpx.Response) -> float | None:
+    """Most services use the header. Gemini puts "retryDelay": "23s" in the body."""
+    in_body = re.search(r'"retryDelay":\s*"([\d.]+)s"', response.text)
     try:
-        return max(0.0, float(response.headers.get("retry-after", "")))
+        return max(
+            0.0, float(response.headers.get("retry-after") or (in_body and in_body[1]) or "")
+        )
     except ValueError:
         return None
 

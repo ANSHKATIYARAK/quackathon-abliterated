@@ -158,14 +158,14 @@ def test_model_rate_limit_waits_as_long_as_it_is_told(monkeypatch):
     monkeypatch.setattr("receipts.engine.llm.asyncio.sleep", sleep)
     replies = [
         httpx.Response(429, headers={"retry-after": "7"}),
-        httpx.Response(429),
+        httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "23s"}]}}]'),
         httpx.Response(429, headers={"retry-after": "900"}),
         httpx.Response(200, json={"choices": [{"message": {"content": '{"findings": []}'}}]}),
     ]
     transport = httpx.MockTransport(lambda _: replies.pop(0))
     model = LLM("https://m/v1", "k", "m", transport=transport)
     assert asyncio.run(model.ask("s", "u", Findings)).findings == []
-    assert waits == [0, 7, 8, 20]
+    assert waits == [0, 7, 23, 35]
 
 
 # --- whole checks ---
@@ -394,3 +394,40 @@ def test_yes_or_no_comes_from_the_text(field, text, yes):
     )
     guessed = facts | {"value": wrong}
     assert tidy_facts(RawClaim(text=text, kind=kind, facts=guessed))[0] == "general"
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "facts", "kept"),
+    [
+        ("Acme will move to Mars.", "company", {"field": "country", "value": "India"}, False),
+        ("Acme is registered in India.", "company", {"field": "country", "value": "India"}, True),
+        ("Acme plans to move to India.", "company", {"field": "country", "value": "India"}, False),
+        (
+            "Acme listed on December 12, 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980-12-12"},
+            True,
+        ),
+        ("Acme is listed.", "company", {"field": "ipo_date", "value": "1980-12-12"}, False),
+        (
+            "On 2 January 2020, 1 US dollar was worth about 71.3 rupees.",
+            "currency",
+            {"field": "rate", "value": "about 71.3", "date": "2020-01-02"},
+            True,
+        ),
+        (
+            "pad 1.3.0 is guaranteed to be free of undiscovered bugs.",
+            "package",
+            {"field": "vulnerable", "value": "false"},
+            False,
+        ),
+        (
+            "Acme is worth $1,200 million.",
+            "company",
+            {"field": "market_cap", "value": "$1,200 million"},
+            True,
+        ),
+    ],
+)
+def test_only_values_from_the_text_are_checked(text, kind, facts, kept):
+    assert (tidy_facts(RawClaim(text=text, kind=kind, facts=facts))[0] == kind) is kept

@@ -6,9 +6,15 @@ from pydantic import BaseModel, Field
 
 from receipts.contracts import Claim, Kind
 from receipts.engine.llm import LLM
+from receipts.sources.text import fold
 
 MAX_CLAIMS = 15
 YES_NO = {"exists", "vulnerable", "retracted"}  # fields whose value is "true" or "false"
+# A database can show what is known today. It can't back a promise about everything.
+OVERCLAIM = re.compile(
+    r"guarantee|\b100 ?%|\bundiscovered|\bzero-day|\b(plans?|planning|intends?|expected) to\b",
+    re.IGNORECASE,
+)
 DENIAL = re.compile(
     r"\b(not|never|no longer|neither|nor|none|cannot|without|denies|denied)\b|n['\u2019]t\b",
     re.IGNORECASE,
@@ -57,6 +63,8 @@ Rules:
 - general: query. Use this for everything else, including company, paper or package facts whose
   field is not listed. query is a short web search that would settle the claim.
 Dates are YYYY-MM-DD.
+Copy value from the text. Never fill in a value the text does not say. If a field would cover only
+part of what the claim says, such as a plan, a promise or a guarantee, use general.
 Keep words that change a number, such as "about", "over" or "less than", in value.
 If the text denies a value ("was not written by X", "never listed on Y"), put X or Y in value and add
 negated: "true". For exists, vulnerable and retracted, never use negated: set value to "false"."""
@@ -108,6 +116,22 @@ def place(text: str, raw: list[RawClaim]) -> list[Claim]:
     return claims
 
 
+def is_in_text(text: str, facts: dict[str, str]) -> bool:
+    """The model sometimes fills in a value it knows. Only check what the text really says."""
+    said = set(fold(text).split())
+    years = [
+        word
+        for key in ("date", "value")
+        if re.fullmatch(r"\d{4}-\d\d(-\d\d)?", word := facts.get(key, ""))
+    ]
+    if any(year[:4] not in said for year in years):
+        return False
+    value = facts.get("value", "")
+    if facts["field"] in YES_NO or value in years:
+        return True
+    return set(fold(value).split()) <= said
+
+
 def without_names(text: str, facts: dict[str, str]) -> str:
     """Drop names and titles, which can hold a "not" of their own."""
     names = [facts[key] for key in ("repo", "name", "title", "doi") if key in facts]
@@ -157,6 +181,8 @@ def tidy_facts(claim: RawClaim) -> tuple[Kind, dict[str, str]]:
             return "general", {"query": claim.text}  # it may deny the value, so don't assume
     if claim.kind == "general":
         facts.setdefault("query", claim.text)
+    elif not is_in_text(claim.text, facts) or OVERCLAIM.search(claim.text):
+        return "general", {"query": claim.text}
     return claim.kind, facts
 
 
