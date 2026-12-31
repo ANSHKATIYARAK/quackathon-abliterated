@@ -37,15 +37,24 @@ export function App() {
   const [isSharedView, setIsSharedView] = useState(() => parseShareId(window.location.pathname) !== null);
 
   const eventSourceRef = useRef<EventSource | null>(null);
+  const pollTimerRef = useRef<number | null>(null);
   const callCounterRef = useRef(0);
   const finishedRef = useRef(false);
+
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current !== null) {
+      window.clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
 
   const closeStream = useCallback(() => {
     if (eventSourceRef.current) {
       eventSourceRef.current.close();
       eventSourceRef.current = null;
     }
-  }, []);
+    stopPolling();
+  }, [stopPolling]);
 
   const applyCheckResult = useCallback((result: CheckResult) => {
     setCheckId(result.id);
@@ -172,17 +181,22 @@ export function App() {
         }
         if (finishedRef.current) return;
         closeStream();
-        setStreamNotice("Live stream disconnected. Loading saved result…");
-        void loadSnapshot(id, true).then((snap) => {
-          if (snap && snap.status === "running") {
-            window.setTimeout(() => {
-              void loadSnapshot(id, true);
+        setStreamNotice("Live stream disconnected. Checking for updates every 2.5s…");
+        const pollUntilDone = async () => {
+          const snap = await loadSnapshot(id, true);
+          if (!snap) return;
+          if (snap.status === "running" && !finishedRef.current) {
+            pollTimerRef.current = window.setTimeout(() => {
+              void pollUntilDone();
             }, 2500);
+          } else {
+            stopPolling();
           }
-        });
+        };
+        void pollUntilDone();
       });
     },
-    [closeStream, loadSnapshot],
+    [closeStream, loadSnapshot, stopPolling],
   );
 
   useEffect(() => {

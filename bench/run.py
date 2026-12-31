@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 
 EXPECTED_LABELS = ("supported", "contradicted", "no_proof")
-ACTUAL_LABELS = ("supported", "contradicted", "no_proof", "error")
+ACTUAL_LABELS = ("supported", "contradicted", "no_proof", "no_claims", "error")
 MAX_CONCURRENCY = 2
 POLL_INTERVAL_SECONDS = 0.5
 CLAIM_TIMEOUT_SECONDS = 90.0
@@ -35,8 +35,11 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     """Compute accuracy, confusion matrix, false-supported rate, timings, and mistakes."""
     total = len(records)
     correct = sum(
-        1 for r in records if r.get("actual") != "error" and r.get("actual") == r.get("expected")
+        1
+        for r in records
+        if r.get("actual") in EXPECTED_LABELS and r.get("actual") == r.get("expected")
     )
+    no_claims = sum(1 for r in records if r.get("actual") == "no_claims")
     errors = sum(1 for r in records if r.get("actual") == "error")
     overall_accuracy = (correct / total) if total else 0.0
 
@@ -50,12 +53,16 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
         group = by_kind_raw[kind]
         g_total = len(group)
         g_correct = sum(
-            1 for r in group if r.get("actual") != "error" and r.get("actual") == r.get("expected")
+            1
+            for r in group
+            if r.get("actual") in EXPECTED_LABELS and r.get("actual") == r.get("expected")
         )
+        g_no_claims = sum(1 for r in group if r.get("actual") == "no_claims")
         g_errors = sum(1 for r in group if r.get("actual") == "error")
         accuracy_by_kind[kind] = {
             "total": g_total,
             "correct": g_correct,
+            "no_claims": g_no_claims,
             "errors": g_errors,
             "accuracy": (g_correct / g_total) if g_total else 0.0,
         }
@@ -106,6 +113,7 @@ def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "total": total,
         "correct": correct,
+        "no_claims": no_claims,
         "errors": errors,
         "overall_accuracy": overall_accuracy,
         "accuracy_by_kind": accuracy_by_kind,
@@ -125,6 +133,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "",
         f"- **Total claims:** {summary['total']}",
         f"- **Correct:** {summary['correct']} ({summary['overall_accuracy']:.1%})",
+        f"- **No claims found:** {summary['no_claims']}",
         f"- **API / runner errors:** {summary['errors']}",
         (
             f"- **Wrongly said supported (false supported):** {fs['count']} / "
@@ -136,14 +145,14 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "",
         "## Accuracy per kind",
         "",
-        "| Kind | Total | Correct | Errors | Accuracy |",
-        "| --- | ---: | ---: | ---: | ---: |",
+        "| Kind | Total | Correct | No claims | Errors | Accuracy |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
 
     for kind, stats in summary["accuracy_by_kind"].items():
         lines.append(
             f"| {kind} | {stats['total']} | {stats['correct']} | "
-            f"{stats['errors']} | {stats['accuracy']:.1%} |"
+            f"{stats['no_claims']} | {stats['errors']} | {stats['accuracy']:.1%} |"
         )
 
     lines.extend(
@@ -151,15 +160,15 @@ def render_markdown(summary: dict[str, Any]) -> str:
             "",
             "## Expected vs actual labels",
             "",
-            "| Expected \\ Actual | supported | contradicted | no_proof | error |",
-            "| --- | ---: | ---: | ---: | ---: |",
+            "| Expected \\ Actual | supported | contradicted | no_proof | no_claims | error |",
+            "| --- | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
     for exp in EXPECTED_LABELS:
         row = summary["confusion"][exp]
         lines.append(
             f"| {exp} | {row['supported']} | {row['contradicted']} | "
-            f"{row['no_proof']} | {row['error']} |"
+            f"{row['no_proof']} | {row['no_claims']} | {row['error']} |"
         )
 
     lines.extend(["", "## Mistakes", ""])
@@ -179,7 +188,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
 
 def _pick_label(verdicts: list[dict[str, Any]]) -> tuple[str, str]:
     if not verdicts:
-        return "no_proof", "No checkable claims were extracted."
+        return "no_claims", "No checkable claims were extracted."
     for verdict in verdicts:
         if verdict.get("label") == "contradicted":
             return "contradicted", str(verdict.get("reason") or "")

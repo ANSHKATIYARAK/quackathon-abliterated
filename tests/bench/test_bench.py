@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from bench.run import render_markdown, summarize
+from bench.run import _pick_label, render_markdown, summarize
 
 
 def test_summarize_maths_with_errors_and_false_supported() -> None:
@@ -65,18 +65,21 @@ def test_summarize_maths_with_errors_and_false_supported() -> None:
     assert summary["accuracy_by_kind"]["currency"] == {
         "total": 2,
         "correct": 1,
+        "no_claims": 0,
         "errors": 0,
         "accuracy": pytest.approx(0.5),
     }
     assert summary["accuracy_by_kind"]["paper"] == {
         "total": 2,
         "correct": 1,
+        "no_claims": 0,
         "errors": 1,
         "accuracy": pytest.approx(0.5),
     }
     assert summary["accuracy_by_kind"]["package"] == {
         "total": 1,
         "correct": 0,
+        "no_claims": 0,
         "errors": 0,
         "accuracy": pytest.approx(0.0),
     }
@@ -85,18 +88,21 @@ def test_summarize_maths_with_errors_and_false_supported() -> None:
         "supported": 1,
         "contradicted": 0,
         "no_proof": 0,
+        "no_claims": 0,
         "error": 0,
     }
     assert summary["confusion"]["contradicted"] == {
         "supported": 1,
         "contradicted": 0,
         "no_proof": 0,
+        "no_claims": 0,
         "error": 1,
     }
     assert summary["confusion"]["no_proof"] == {
         "supported": 1,
         "contradicted": 0,
         "no_proof": 1,
+        "no_claims": 0,
         "error": 0,
     }
 
@@ -129,3 +135,25 @@ def test_summarize_empty_records() -> None:
     assert summary["false_supported"]["count"] == 0
     assert summary["timing"]["avg_seconds"] == 0.0
     assert "None." in render_markdown(summary)
+
+
+def test_no_claims_found_counted_separately_from_no_proof() -> None:
+    assert _pick_label([]) == ("no_claims", "No checkable claims were extracted.")
+    summary = summarize(
+        [
+            {
+                "text": "Unverifiable claim",
+                "kind": "general",
+                "expected": "no_proof",
+                "actual": "no_claims",
+                "reason": "No checkable claims were extracted.",
+                "elapsed_seconds": 0.5,
+                "error": None,
+            }
+        ]
+    )
+    assert summary["correct"] == 0
+    assert summary["no_claims"] == 1
+    assert summary["confusion"]["no_proof"]["no_claims"] == 1
+    assert len(summary["mistakes"]) == 1
+    assert "No claims found" in render_markdown(summary)
