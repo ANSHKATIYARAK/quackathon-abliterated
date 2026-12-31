@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from receipts.api import create_app
-from receipts.contracts import CallResult, CheckResult, Claim, Evidence
+from receipts.contracts import Call, CallResult, CheckResult, Claim, Evidence
 from receipts.engine import checker as checker_module
 from receipts.engine.checker import Checker
 from receipts.engine.discover import Choice, Need, discover
@@ -16,7 +16,7 @@ from receipts.engine.judge import Finding, Findings, combine, find_quote, keep_r
 from receipts.engine.llm import LLM, LLMError
 from receipts.engine.safety import clean, clean_page, gives_orders
 from receipts.engine.settings import load
-from receipts.engine.split import RawClaim, RawClaims, place
+from receipts.engine.split import RawClaim, RawClaims, place, says_yes, tidy_facts
 from receipts.engine.web import Page, Passage, best_passages
 
 API = Path(__file__).parents[2] / "samples" / "api"
@@ -56,7 +56,7 @@ def test_made_up_and_overlapping_claims_are_dropped():
 
 def test_facts_are_tidied():
     facts = {"name": "lodash", "field": "vulnerable", "value": False, "mood": "x", "version": None}
-    claim = place("a", [RawClaim(text="a", kind="package", facts=facts)])[0]
+    claim = place("a is safe", [RawClaim(text="a is safe", kind="package", facts=facts)])[0]
     assert claim.facts == {"name": "lodash", "field": "vulnerable", "value": "false"}
     odd = place("a", [RawClaim(text="a", kind="company", facts={"field": "ceo"})])[0]
     assert (odd.kind, odd.facts) == ("general", {"query": "a"})
@@ -308,3 +308,89 @@ def test_settings_file(tmp_path, monkeypatch):
 def test_claim_model_is_strict():
     with pytest.raises(ValueError):
         Claim(id="1", text="a", start=0, end=1, kind="general", extra=1)
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "facts", "want"),
+    [
+        (
+            "Apple did not go public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980", "negated": "true"},
+            ("company", {"field": "ipo_date", "value": "1980", "negated": "true"}),
+        ),
+        (  # the model forgot to say it was denied
+            "Apple didn\u2019t go public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980"},
+            ("general", {"query": "Apple didn\u2019t go public in 1980."}),
+        ),
+        (
+            "It was not written by Ann.",
+            "paper",
+            {"field": "author", "value": False},
+            ("general", {"query": "It was not written by Ann."}),
+        ),
+        (  # yes/no fields already say "false"
+            "The paper was never retracted.",
+            "paper",
+            {"field": "retracted", "value": "false", "negated": True},
+            ("paper", {"field": "retracted", "value": "false"}),
+        ),
+        (
+            "Apple went public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980", "negated": "false"},
+            ("company", {"field": "ipo_date", "value": "1980"}),
+        ),
+    ],
+)
+def test_denied_values(text, kind, facts, want):
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=facts)) == want
+
+
+@pytest.mark.parametrize(
+    ("facts", "label"), [({}, "supported"), ({"negated": "true"}, "contradicted")]
+)
+def test_a_match_contradicts_a_claim_that_denies_it(monkeypatch, facts, label):
+    proof = Evidence(source="S", url="https://s", quote="q", stance="supports", why="w")
+    source = SimpleNamespace(
+        plan=lambda c: [Call(route_id="a:get:/b")], read=lambda c, r: [proof.model_copy()]
+    )
+    monkeypatch.setattr(checker_module, "load_source", lambda kind: source)
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="company", facts=facts)
+
+    async def emit(_):
+        pass
+
+    work = checker_module.ClaimWork(claim, FakeProduck({}), FakeLLM(), emit)
+    assert asyncio.run(work.run()).label == label
+
+
+@pytest.mark.parametrize(
+    ("field", "text", "yes"),
+    [
+        ("exists", "The repository a/does-not-exist exists.", True),
+        ("exists", "The repository a/does-not-exist does not exist.", False),
+        ("exists", 'The paper "Not So Fast" is real.', True),
+        ("exists", "The repository a/does-not-exist is made up.", False),
+        ("retracted", "The paper was retracted.", True),
+        ("retracted", "The paper has never been retracted.", False),
+        ("vulnerable", "lodash 4.17.15 has known security vulnerabilities.", True),
+        ("vulnerable", "lodash 4.17.15 has no known security problems and is safe.", False),
+        ("vulnerable", "lodash 4.17.15 is safe to use.", False),
+        ("vulnerable", "lodash 4.17.15 isn't safe.", True),
+        ("vulnerable", "lodash 4.17.15 is not vulnerable to ReDoS.", False),
+    ],
+)
+def test_yes_or_no_comes_from_the_text(field, text, yes):
+    facts = {"field": field, "repo": "a/does-not-exist"}
+    assert says_yes(text, facts) is yes
+    kind = {"retracted": "paper"}.get(field, "package")
+    right, wrong = ("true", "false") if yes else ("false", "true")
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=facts | {"value": right})) == (
+        kind,
+        {k: v for k, v in (facts | {"value": right}).items() if k != "repo" or kind == "package"},
+    )
+    guessed = facts | {"value": wrong}
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=guessed))[0] == "general"

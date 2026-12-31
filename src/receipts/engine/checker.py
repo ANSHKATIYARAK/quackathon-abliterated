@@ -154,7 +154,8 @@ class ClaimWork:
         try:
             plan = source.plan(self.claim)
             results = await asyncio.gather(*(self.call(c) for c in plan))
-            return source.read(self.claim, list(results)) if results else []
+            evidence = source.read(self.claim, list(results)) if results else []
+            return turn_around(evidence) if self.claim.facts.get("negated") else evidence
         except Exception:
             log.exception("The %s source failed", self.claim.kind)
             return []
@@ -188,6 +189,12 @@ class ClaimWork:
             conflict=conflict,
             calls=self.calls,
         )
+
+
+def turn_around(evidence: list[Evidence]) -> list[Evidence]:
+    """The claim denies the value that was checked, so a match proves the claim wrong."""
+    other = {"supports": "contradicts", "contradicts": "supports", "unclear": "unclear"}
+    return [e.model_copy(update={"stance": other[e.stance]}) for e in evidence]
 
 
 def settled(evidence: list[Evidence]) -> bool:
