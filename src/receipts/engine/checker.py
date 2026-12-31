@@ -1,0 +1,161 @@
+"""Runs a whole check and reports progress as it goes."""
+
+import asyncio
+import importlib
+import importlib.util
+import logging
+from collections.abc import Awaitable, Callable
+from types import ModuleType
+
+from receipts.contracts import (
+    Call,
+    CallResult,
+    CallSummary,
+    CheckResult,
+    Claim,
+    Event,
+    Evidence,
+    Verdict,
+)
+from receipts.engine.discover import discover
+from receipts.engine.judge import combine, judge_passages
+from receipts.engine.llm import LLM, LLMError
+from receipts.engine.produck import Produck
+from receipts.engine.split import split
+from receipts.engine.web import best_passages, read_page, search
+
+log = logging.getLogger("receipts")
+CLAIM_SECONDS = 75
+Emit = Callable[[Event], Awaitable[None]]
+
+
+class Checker:
+    def __init__(self, produck: Produck, llm: LLM):
+        self._produck = produck
+        self._llm = llm
+
+    async def run(self, check: CheckResult, emit: Emit) -> None:
+        """Fill in `check` step by step. Always ends with a `done` or `error` event."""
+        try:
+            check.claims = await split(check.text, self._llm)
+            claims = [c.model_dump() for c in check.claims]
+            await emit(Event(type="claims", data={"text": check.text, "claims": claims}))
+            done = await asyncio.gather(*(self._claim(c, check, emit) for c in check.claims))
+            check.verdicts = list(done)
+            check.status = "done"
+            await emit(Event(type="done"))
+        except LLMError as error:
+            await self._fail(check, emit, f"We couldn't split this text into claims. {error}.")
+        except Exception:
+            log.exception("Check %s failed", check.id)
+            await self._fail(check, emit, "Something went wrong on our side. Please try again.")
+
+    async def _fail(self, check: CheckResult, emit: Emit, message: str) -> None:
+        check.status, check.error = "failed", message
+        await emit(Event(type="error", data={"message": message}))
+
+    async def _claim(self, claim: Claim, check: CheckResult, emit: Emit) -> Verdict:
+        work = ClaimWork(claim, self._produck, self._llm, emit)
+        try:
+            async with asyncio.timeout(CLAIM_SECONDS):
+                verdict = await work.run()
+        except TimeoutError:
+            verdict = work.verdict("We ran out of time before finding proof.")
+        except LLMError:
+            verdict = work.verdict("The AI model that reads the evidence didn't answer.")
+        except Exception:
+            log.exception("Claim %s failed", claim.id)
+            verdict = work.verdict("We couldn't finish checking this one.")
+        check.verdicts.append(verdict)
+        await emit(Event(type="verdict", data={"verdict": verdict.model_dump()}))
+        return verdict
+
+
+class ClaimWork:
+    """Everything that happens for one claim."""
+
+    def __init__(self, claim: Claim, produck: Produck, llm: LLM, emit: Emit):
+        self.claim = claim
+        self.produck = produck
+        self.llm = llm
+        self.emit = emit
+        self.calls: list[CallSummary] = []
+        self.official: list[Evidence] = []
+        self.web: list[Evidence] = []
+
+    async def call(self, call: Call, fallback_for: str | None = None) -> CallResult:
+        result = await self.produck.call(call)
+        summary = CallSummary(
+            route_id=call.route_id,
+            ok=result.ok,
+            status=result.status,
+            attempts=result.attempts,
+            latency_ms=result.latency_ms,
+            fallback_for=fallback_for,
+        )
+        self.calls.append(summary)
+        data = {"claim_id": self.claim.id, "call": summary.model_dump()}
+        await self.emit(Event(type="call", data=data))
+        return result
+
+    async def run(self) -> Verdict:
+        self.official = await self._ask_official_source()
+        if not settled(self.official):
+            if self.claim.kind == "general":
+                found = await discover(self.claim, self.produck, self.llm, self.call)
+                self.web += await judge_passages(self.claim, found, self.llm)
+            if not settled(self.web):
+                self.web += await self._ask_the_web()
+        return self.verdict()
+
+    async def _ask_official_source(self) -> list[Evidence]:
+        source = load_source(self.claim.kind)
+        if source is None:
+            return []
+        try:
+            plan = source.plan(self.claim)
+            results = await asyncio.gather(*(self.call(c) for c in plan))
+            return source.read(self.claim, list(results)) if results else []
+        except Exception:
+            log.exception("The %s source failed", self.claim.kind)
+            return []
+
+    async def _ask_the_web(self) -> list[Evidence]:
+        query = self.claim.facts.get("query") or self.claim.text
+        pages = await search(query, self.call)
+        passages = best_passages(self.claim.text, pages)
+        evidence = await judge_passages(self.claim, passages, self.llm)
+        if settled(evidence) or not pages:
+            return evidence
+        # The search snippets weren't enough, so read the two best pages in full.
+        order = list(dict.fromkeys(p.url for p in passages)) or [p.url for p in pages]
+        top = sorted(pages, key=lambda p: order.index(p.url) if p.url in order else 99)[:2]
+        full = await asyncio.gather(*(read_page(page, self.call) for page in top))
+        passages = best_passages(self.claim.text, [p for p in full if p], per_page=4)
+        return await judge_passages(self.claim, passages, self.llm)
+
+    def verdict(self, problem: str | None = None) -> Verdict:
+        label, reason, conflict = combine(self.official, self.web)
+        if label == "no_proof" and not conflict:
+            if problem:
+                reason = problem
+            elif self.calls and not any(c.ok or c.status == 404 for c in self.calls):
+                reason = "We couldn't reach any source, so this wasn't checked."
+        return Verdict(
+            claim_id=self.claim.id,
+            label=label,
+            reason=reason,
+            evidence=[*self.official, *self.web],
+            conflict=conflict,
+            calls=self.calls,
+        )
+
+
+def settled(evidence: list[Evidence]) -> bool:
+    return any(e.stance != "unclear" for e in evidence)
+
+
+def load_source(kind: str) -> ModuleType | None:
+    """Hudaifah's file for this kind, or None until it exists."""
+    name = f"receipts.sources.{kind}"
+    return importlib.import_module(name) if importlib.util.find_spec(name) else None

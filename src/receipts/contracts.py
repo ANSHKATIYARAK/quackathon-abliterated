@@ -18,7 +18,8 @@ class Model(BaseModel):
 class Claim(Model):
     id: str
     text: str
-    start: int  # position in the pasted text, so the UI can highlight it
+    # Positions in CheckResult.text, counted the way JavaScript counts: text.slice(start, end)
+    start: int
     end: int
     kind: Kind
     # What the claim says, already pulled apart. Keys per kind are in docs/PLAN.md.
@@ -82,7 +83,7 @@ class CheckResult(Model):
 
 
 class Event(Model):
-    """One live update. `data` holds: claims -> {claims}, call -> {claim_id, call},
+    """One live update. `data` holds: claims -> {text, claims}, call -> {claim_id, call},
     verdict -> {verdict}, done -> {}, error -> {message}."""
 
     type: Literal["claims", "call", "verdict", "done", "error"]
