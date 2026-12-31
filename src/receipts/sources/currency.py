@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any
 
@@ -12,6 +13,10 @@ SOURCE = "Frankfurter"
 URL = "https://frankfurter.dev"
 # Markets close for weekends and holidays, so the nearest rate can be a few days old.
 MAX_GAP_DAYS = 4
+_UNOFFICIAL_RATE_RE = re.compile(
+    r"\b(?:black[- ]?market|street\s+rate|informal|unofficial|parallel\s+market|airport|kiosk|exchange\s+booth)\b",
+    re.IGNORECASE,
+)
 
 
 def plan(claim: Claim) -> list[Call]:
@@ -69,6 +74,10 @@ def _parse_date(text: object) -> date | None:
 
 
 def read(claim: Claim, results: list[CallResult]) -> list[Evidence]:
+    if _UNOFFICIAL_RATE_RE.search(claim.text):
+        return _unclear(
+            "Frankfurter only publishes official ECB reference rates, not unofficial or street rates."
+        )
     base = (claim.facts.get("base") or "").strip().upper()
     quote = (claim.facts.get("quote") or "").strip().upper()
     claimed_value = (claim.facts.get("value") or "").strip()

@@ -129,3 +129,31 @@ def test_read_404_429_and_empty_return_unclear() -> None:
         ev = currency.read(claim, [res])
         assert len(ev) == 1
         assert ev[0].stance == "unclear"
+
+
+def test_read_unofficial_street_rate_is_unclear() -> None:
+    call = Call(
+        route_id="frankfurter:get:/rates",
+        query={"base": "USD", "quotes": "INR", "date": "2020-01-02"},
+    )
+    result = CallResult(
+        call=call,
+        ok=True,
+        status=200,
+        body=[{"date": "2020-01-02", "base": "USD", "quote": "INR", "rate": 71.342}],
+    )
+    claim = Claim(
+        id="c1",
+        text="The black-market street rate for USD to INR in Bengaluru on 2 January 2020 was 73.10.",
+        start=0,
+        end=85,
+        kind="currency",
+        facts={
+            "base": "USD",
+            "quote": "INR",
+            "date": "2020-01-02",
+            "field": "rate",
+            "value": "73.10",
+        },
+    )
+    assert currency.read(claim, [result])[0].stance == "unclear"
