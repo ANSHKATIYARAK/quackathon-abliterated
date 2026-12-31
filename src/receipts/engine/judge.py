@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from receipts.contracts import Claim, Evidence, Label, Stance
 from receipts.engine.llm import LLM
 from receipts.engine.web import Passage
+from receipts.sources.text import fold
 
 SYSTEM = """You compare one claim with numbered passages from web pages.
 
@@ -16,6 +17,8 @@ Use only the passages, never your own knowledge.
 Return the passages that settle the claim, best first, at most 3:
 - supports: the passage states the claim, or something that makes it clearly true
 - contradicts: the passage states something that cannot be true if the claim is true
+- To contradict, the passage must be about the very same person, company or thing. A passage that
+  is about a similar one, or that just does not mention it, settles nothing.
 - Leave out passages that are only related, that are about something else with a similar name, or
   that leave any part of the claim open. An empty list is a good answer.
 - Check every number, date, name and "not". A passage that fits only part of a claim does not
@@ -45,10 +48,12 @@ async def judge_passages(claim: Claim, passages: list[Passage], llm: LLM) -> lis
     )
     user = f"<claim>{claim.text}</claim>\n\n<passages>\n{listed}\n</passages>"
     answer = await llm.ask(SYSTEM, user, Findings)
-    return keep_real_quotes(answer.findings, passages)
+    return keep_real_quotes(answer.findings, passages, claim.text)
 
 
-def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[Evidence]:
+def keep_real_quotes(
+    findings: list[Finding], passages: list[Passage], claim: str = ""
+) -> list[Evidence]:
     """The model picks quotes, so check each one is really in the passage. If not, drop it."""
     evidence = []
     for finding in findings:
@@ -57,6 +62,8 @@ def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[E
         passage = passages[finding.passage - 1]
         quote = find_quote(finding.quote, passage.text)
         if quote is None:
+            continue
+        if finding.stance == "contradicts" and not is_about(claim, passage):
             continue
         evidence.append(
             Evidence(
@@ -70,6 +77,15 @@ def keep_real_quotes(findings: list[Finding], passages: list[Passage]) -> list[E
             )
         )
     return evidence
+
+
+def is_about(claim: str, passage: Passage) -> bool:
+    """A page that never names anything from the claim can't prove the claim wrong."""
+    names = re.findall(r"[A-Z][\w'\u2019-]*(?: [A-Z][\w'\u2019-]*)*", claim)
+    names = [fold(re.sub(r"^(The|An?|On|In|Our|My|Its?|This|Exactly) ?", "", n)) for n in names]
+    names = [n for n in names if len(n) > 2]
+    page = f" {fold(passage.text + ' ' + passage.url)} "
+    return not names or any(f" {name} " in page for name in names)
 
 
 def find_quote(quote: str, text: str) -> str | None:

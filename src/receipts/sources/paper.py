@@ -22,6 +22,8 @@ _NEGATION_RE = re.compile(
 
 
 def _is_negated(claim: Claim) -> bool:
+    if claim.facts.get("negated"):
+        return False  # the engine already turns the answer around for these
     text = claim.text
     for key in ("title", "author", "doi"):
         val = (claim.facts.get(key) or "").strip()

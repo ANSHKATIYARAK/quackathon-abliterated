@@ -91,8 +91,8 @@ class Checker:
                 verdict = await work.run()
         except TimeoutError:
             verdict = work.verdict("We ran out of time before finding proof.")
-        except LLMError:
-            verdict = work.verdict("The AI model that reads the evidence didn't answer.")
+        except LLMError as error:
+            verdict = work.verdict(f"This wasn't fully checked. {error}.")
         except Exception:
             log.exception("Claim %s failed", claim.id)
             verdict = work.verdict("We couldn't finish checking this one.")
@@ -154,7 +154,14 @@ class ClaimWork:
         try:
             plan = source.plan(self.claim)
             results = await asyncio.gather(*(self.call(c) for c in plan))
-            return source.read(self.claim, list(results)) if results else []
+            evidence = source.read(self.claim, list(results)) if results else []
+            # A source can name other calls to try when its first one failed.
+            spare = source.backup(self.claim, list(results)) if hasattr(source, "backup") else []
+            if spare and not settled(evidence):
+                failed = plan[0].route_id
+                again = await asyncio.gather(*(self.call(c, failed) for c in spare))
+                evidence = source.read(self.claim, list(again)) or evidence
+            return turn_around(evidence) if self.claim.facts.get("negated") else evidence
         except Exception:
             log.exception("The %s source failed", self.claim.kind)
             return []
@@ -188,6 +195,12 @@ class ClaimWork:
             conflict=conflict,
             calls=self.calls,
         )
+
+
+def turn_around(evidence: list[Evidence]) -> list[Evidence]:
+    """The claim denies the value that was checked, so a match proves the claim wrong."""
+    other = {"supports": "contradicts", "contradicts": "supports", "unclear": "unclear"}
+    return [e.model_copy(update={"stance": other[e.stance]}) for e in evidence]
 
 
 def settled(evidence: list[Evidence]) -> bool:

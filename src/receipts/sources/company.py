@@ -80,6 +80,8 @@ def _strip_suffixes(text: str) -> str:
 
 
 def _is_negated(claim: Claim) -> bool:
+    if claim.facts.get("negated"):
+        return False  # the engine already turns the answer around for these
     name = (claim.facts.get("name") or "").strip()
     text = re.sub(re.escape(name), "", claim.text, flags=re.IGNORECASE) if name else claim.text
     return bool(_NEGATION_RE.search(text))

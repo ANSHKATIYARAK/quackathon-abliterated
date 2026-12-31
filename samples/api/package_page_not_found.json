@@ -1,0 +1,149 @@
+{
+ "request": {
+  "route_id": "firecrawl:post:/scrape",
+  "body": {
+   "url": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+   "onlyMainContent": false
+  }
+ },
+ "response": {
+  "route_id": "firecrawl:post:/scrape",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "data": {
+    "markdown": "\n\n## Navigation Menu\n\n[Homepage](https://github.com/)\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Ffacebook%2Fthis-repo-does-not-exist-xyz)\n\n- Products\n\n\n\n\n\n  - Platform\n\n    - [![](https://github.githubassets.com/assets/platform-025c223913033b6d.webp)![](https://github.githubassets.com/assets/platform-dark-5652b3fee35ced8b.webp)GitHubRepository hosting, code review, and collaboration](https://github.com/platform)\n    - [![](https://github.githubassets.com/assets/copilot-200a1ebea10c78ed.webp)![](https://github.githubassets.com/assets/copilot-dark-16171b0d3080e70f.webp)CopilotAI coding agent for tasks, projects, and automated work](https://github.com/features/copilot)\n\n  - Build & Ship\n\n    - [ActionsCI/CD and automation](https://github.com/features/actions)\n    - [Code QualityQuality analysis, fixes, and enforcement](https://github.com/features/code-quality)\n    - [CodespacesCloud development environments](https://github.com/features/codespaces)\n\n  - Secure\n\n    - [Code SecurityVulnerability detection and remediation](https://github.com/security/advanced-security/code-security)\n    - [Secret ProtectionSecret scanning and leak prevention](https://github.com/security/advanced-security/secret-protection)\n\n[All Features](https://github.com/features)\n\n- Developers\n\n\n\n\n\n  - Learn\n\n    - [Documentation](https://docs.github.com/en)\n    - [Training](https://learn.github.com/skills)\n    - [Certifications](https://learn.github.com/credentials)\n\n  - Build\n\n    - [Build with Copilot](https://github.com/features/ai)\n    - [Customize Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview)\n    - [Integrations](https://github.com/marketplace)\n\n  - Explore\n\n    - [Trending repos](https://github.com/trending)\n    - [GitHub Sponsors](https://github.com/open-source/sponsors)\n    - [Developer articles](https://github.com/resources/articles)\n\n  - Changelog\n\n    - [![](https://github.githubassets.com/assets/changelog-f3cfe2d3a6b4818b.webp)![](https://github.githubassets.com/assets/changelog-dark-8aa733db00350e61.webp)ChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.](https://github.blog/changelog/)\n\n- Businesses\n\n\n\n\n\n  - By Stage\n\n    - [Enterprises](https://github.com/enterprise)\n    - [Small and medium teams](https://github.com/team)\n    - [Startups](https://github.com/enterprise/startups)\n    - [Nonprofits](https://github.com/solutions/industry/nonprofits)\n\n  - By Industry\n\n    - [Healthcare](https://github.com/solutions/industry/healthcare)\n    - [Financial services](https://github.com/solutions/industry/financial-services)\n    - [Manufacturing](https://github.com/solutions/industry/manufacturing)\n    - [Government](https://github.com/solutions/industry/government)\n    - [See all industries](https://github.com/solutions/industry)\n\n  - Evaluate GitHub\n\n    - [Why GitHub](https://github.com/why-github)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Business insights](https://github.com/solutions/executive-insights)\n    - [Trust Center](https://github.com/trust-center)\n\n  - Add-ons\n\n    - [GitHub Advanced SecurityEnterprise-grade code security](https://github.com/security/advanced-security)\n    - [Copilot for businessEnterprise-grade AI features](https://github.com/features/copilot/copilot-business)\n    - [Premium SupportEnterprise-grade 24/7 support](https://github.com/enterprise/premium-support)\n\n- Resources\n\n\n\n\n\n  - Learn & Connect\n\n    - [Documentation](https://docs.github.com/en)\n    - [Resource center](https://github.com/resources)\n    - [Blog](https://github.blog/)\n    - [Events & webinars](https://github.com/resources/events)\n    - [Community Forum](https://github.com/orgs/community/discussions)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Integrations](https://github.com/marketplace)\n\n  - Support\n\n    - [Customer support](https://help.github.com/)\n    - [Training](https://learn.github.com/skills)\n    - [GitHub Status](https://www.githubstatus.com/)\n\n  - Company\n\n    - [About](https://github.com/about)\n    - [Partners](https://github.com/partners)\n    - [Changelog](https://github.blog/changelog/)\n\n  - GitHub Universe\n\n    - [![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)GitHub UniverseThe event for developers, by developers — talks, workshops, and what’s next for GitHub.](https://githubuniverse.com/)\n\n- [Pricing](https://github.com/pricing)\n\nSearch `/`\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Ffacebook%2Fthis-repo-does-not-exist-xyz)\n\n[Sign up](https://github.com/signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2Ffacebook%2Fthis-repo-does-not-exist-xyz&source=header)\n\nAppearance settings\n\nYou signed in with another tab or window. [Reload](https://github.com/facebook/this-repo-does-not-exist-xyz) to refresh your session.You signed out in another tab or window. [Reload](https://github.com/facebook/this-repo-does-not-exist-xyz) to refresh your session.You switched accounts on another tab or window. [Reload](https://github.com/facebook/this-repo-does-not-exist-xyz) to refresh your session.Dismiss alert\n\n{{ message }}\n\n![](<Base64-Image-Removed>)\n\n![404 “This is not the web page you are looking for”](<Base64-Image-Removed>)\n\nFind code, projects, and people on GitHub:\n\nSearch\n\n[Contact Support](https://support.github.com/?tags=dotcom-404) —\n[GitHub Status](https://githubstatus.com/) —\n[@githubstatus](https://x.com/githubstatus)\n\n## Site-wide Links\n\n[Go to GitHub homepage](https://github.com/)\n\n### The developer newsletter\n\nGet tips, technical guides, and best practices. Twice a month. Right in your inbox.\n\n[Subscribe](https://github.com/newsletter)\n\n### Products\n\n- [GitHub](https://github.com/platform)\n- [Actions](https://github.com/features/actions)\n- [Code Quality](https://github.com/features/code-quality)\n- [Copilot](https://github.com/features/copilot)\n- [Codespaces](https://github.com/features/codespaces)\n- [Code Security](https://github.com/security/advanced-security/code-security)\n- [Secret Protection](https://github.com/security/advanced-security/secret-protection)\n- [Pricing](https://github.com/pricing)\n- [Team](https://github.com/team)\n- [Resources](https://github.com/resources)\n- [Roadmap](https://github.com/github/roadmap)\n- [Compare GitHub](https://github.com/resources/articles/devops-tools-comparison)\n- [All Features](https://github.com/features)\n\n### Developers\n\n- [Developer API](https://docs.github.com/integrations/concepts/about-building-integrations)\n- [Education](https://github.com/education)\n- [GitHub CLI](https://cli.github.com/)\n- [GitHub Desktop](https://github.com/apps/desktop)\n- [GitHub Mobile](https://github.com/mobile)\n- [Integrations](https://github.com/marketplace)\n- [MCP Registry](https://github.com/mcp)\n- [Training](https://skills.github.com/)\n- [Build with Copilot](https://github.com/features/ai)\n\n### Support\n\n- [Docs](https://docs.github.com/)\n- [Community Forum](https://github.community/)\n- [Professional Services](https://github.com/services)\n- [Premium Support](https://github.com/enterprise/premium-support)\n- [GitHub Status](https://www.githubstatus.com/)\n- [Contact GitHub](https://support.github.com/?tags=dotcom-footer)\n- [Sitemap](https://github.com/sitemap)\n\n### Company\n\n- [About](https://github.com/about)\n- [Why GitHub](https://github.com/why-github)\n- [Customer Stories](https://github.com/customer-stories?type=enterprise)\n- [Blog](https://github.blog/)\n- [Careers](https://github.careers/)\n- [Inclusion](https://github.com/about/diversity)\n- [Partners](https://github.com/partners)\n- [Social Impact](https://socialimpact.github.com/)\n- [Shop](https://thegithubshop.com/)\n- [What is Git?](https://github.com/git-guides)\n\n- © 2026 GitHub, Inc.\n- [Terms](https://docs.github.com/site-policy/github-terms/github-terms-of-service)\n- [Privacy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)\n- Manage cookies\n- Do not share my personal information\n\n- [GitHub on LinkedIn](https://www.linkedin.com/company/github)\n- [GitHub on Instagram](https://www.instagram.com/github)\n- [GitHub on YouTube](https://www.youtube.com/github)\n- [GitHub on X](https://x.com/github)\n- [GitHub on TikTok](https://www.tiktok.com/@github)\n- [GitHub on Twitch](https://www.twitch.tv/github)\n- [GitHub’s organization on GitHub](https://github.com/github)\n\nEnglish\n\nYou can’t perform that action at this time.",
+    "metadata": {
+     "alternates": [
+      {
+       "href": "https://github.githubassets.com/favicons/favicon.png",
+       "type": "image/png"
+      }
+     ],
+     "apple-itunes-app": "app-id=1477376905, app-argument=https://github.com/facebook/this-repo-does-not-exist-xyz",
+     "browser-errors-url": "https://api.github.com/_private/browser/errors",
+     "browser-stats-url": "https://api.github.com/_private/browser/stats",
+     "cacheState": "miss",
+     "canonicalUrl": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+     "color-scheme": "light dark",
+     "concurrencyLimited": false,
+     "contentType": "text/html; charset=utf-8",
+     "current-catalog-service-hash": "f3abb0cc802f3d7b95fc8762b94bdcb13bf39634c40c357301c4aa1d67a256fb",
+     "description": "GitHub is where people build software. More than 225 million people use GitHub to discover, fork, and contribute to over 800 million projects.",
+     "disable-turbo": "false",
+     "error": "Not Found",
+     "expected-hostname": "github.com",
+     "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+     "fb:app_id": "1401488693436528",
+     "fetch-nonce": "v2:ee0f1721-f27c-76e4-aa20-728037a5f2eb",
+     "github-keyboard-shortcuts": "copilot",
+     "google-site-verification": "Apib7-x98H0j5cPqHWwSMm6dNU4GmODRoqxLiDzdx9I",
+     "headings": [
+      {
+       "level": 2,
+       "text": "Navigation Menu"
+      },
+      {
+       "level": 2,
+       "text": "Site-wide Links"
+      },
+      {
+       "level": 3,
+       "text": "The developer newsletter"
+      },
+      {
+       "level": 3,
+       "text": "Products"
+      },
+      {
+       "level": 3,
+       "text": "Developers"
+      },
+      {
+       "level": 3,
+       "text": "Support"
+      },
+      {
+       "level": 3,
+       "text": "Company"
+      }
+     ],
+     "hostname": "github.com",
+     "html-safe-nonce": "13815b7090e2e7ddf777a1e5537d87c13e694662ef8baa41ee419dcb342d43d5",
+     "is_logged_out_page": "true",
+     "language": "en",
+     "markdownSource": "html-conversion",
+     "octolytics-page-type": "marketing",
+     "octolytics-url": "https://collector.github.com/github/collect",
+     "og:description": "GitHub is where people build software. More than 225 million people use GitHub to discover, fork, and contribute to over 800 million projects.",
+     "og:image": [
+      "https://github.githubassets.com/assets/github-logo-55c5b9a1fe52.png",
+      "https://github.githubassets.com/assets/github-mark-57519b92ca4e.png",
+      "https://github.githubassets.com/assets/github-octocat-13c86b8b336d.png"
+     ],
+     "og:image:height": [
+      "1200",
+      "620",
+      "620"
+     ],
+     "og:image:type": [
+      "image/png",
+      "image/png",
+      "image/png"
+     ],
+     "og:image:width": [
+      "1200",
+      "1200",
+      "1200"
+     ],
+     "og:site_name": "GitHub",
+     "og:title": "Build software better, together",
+     "og:url": "https://github.com",
+     "ogDescription": "GitHub is where people build software. More than 225 million people use GitHub to discover, fork, and contribute to over 800 million projects.",
+     "ogImage": "https://github.githubassets.com/assets/github-logo-55c5b9a1fe52.png",
+     "ogSiteName": "GitHub",
+     "ogTitle": "Build software better, together",
+     "ogUrl": "https://github.com",
+     "proxyUsed": "basic",
+     "react-import-map": "@github/wp-runtime,react,react-dom,react-dom/client,react-dom/profiling,react-is,react/compiler-runtime,react/jsx-dev-runtime,react/jsx-runtime,scheduler@8c4fbd532430",
+     "react-profiling": "0",
+     "release": "bff46d4eb966fe4c91aa084d4b99bbd4cad8c47d",
+     "request-id": "E2C2:6E4FB:5AADFA:6848F6:6B3637CD",
+     "route-action": "disambiguate",
+     "route-controller": "files",
+     "route-pattern": "/:user_id/:repository",
+     "scrapeId": "01a2cbc9-fa46-7355-89cd-d05ca1ea9539",
+     "sourceURL": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+     "statusCode": 404,
+     "theme-color": "#1e2327",
+     "timezone": "America/New_York",
+     "title": "Page not found · GitHub · GitHub",
+     "turbo-body-classes": "logged-out env-production page-responsive min-height-full d-flex flex-column",
+     "turbo-cache-control": "no-preview",
+     "twitter:card": "summary_large_image",
+     "twitter:creator": "github",
+     "twitter:creator:id": "13334762",
+     "twitter:description": "GitHub is where people build software. More than 225 million people use GitHub to discover, fork, and contribute to over 800 million projects.",
+     "twitter:image": "https://github.githubassets.com/assets/github-logo-55c5b9a1fe52.png",
+     "twitter:image:height": "1200",
+     "twitter:image:width": "1200",
+     "twitter:site": "github",
+     "twitter:site:id": "13334762",
+     "twitter:title": "GitHub",
+     "ui-target": "full",
+     "url": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+     "user-login": "",
+     "viewport": "width=device-width",
+     "visitor-hmac": "85bda4851c3435814fb9d2d359dc86e6bbd780756f640c84f5a53ce229defb0a",
+     "visitor-payload": "eyJyZWZlcnJlciI6Imh0dHBzOi8vZ2l0aHViLmNvbS8iLCJyZXF1ZXN0X2lkIjoiRTJDMjo2RTRGQjo1QUFERkE6Njg0OEY2OjZCMzYzN0NEIiwidmlzaXRvcl9pZCI6IjQ4NjkzNzMwNjcxNjQ3OTI3ODEiLCJyZWdpb25fZWRnZSI6ImlhZCIsInJlZ2lvbl9yZW5kZXIiOiJpYWQifQ=="
+    }
+   },
+   "success": true
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 2573
+ }
+}

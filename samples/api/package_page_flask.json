@@ -1,0 +1,250 @@
+{
+ "request": {
+  "route_id": "firecrawl:post:/scrape",
+  "body": {
+   "url": "https://github.com/pallets/flask",
+   "onlyMainContent": false
+  }
+ },
+ "response": {
+  "route_id": "firecrawl:post:/scrape",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "data": {
+    "markdown": "\n\n## Navigation Menu\n\n[Homepage](https://github.com/)\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask)\n\n- Products\n\n\n\n\n\n  - Platform\n\n    - [![](https://github.githubassets.com/assets/platform-025c223913033b6d.webp)![](https://github.githubassets.com/assets/platform-dark-5652b3fee35ced8b.webp)GitHubRepository hosting, code review, and collaboration](https://github.com/platform)\n    - [![](https://github.githubassets.com/assets/copilot-200a1ebea10c78ed.webp)![](https://github.githubassets.com/assets/copilot-dark-16171b0d3080e70f.webp)CopilotAI coding agent for tasks, projects, and automated work](https://github.com/features/copilot)\n\n  - Build & Ship\n\n    - [ActionsCI/CD and automation](https://github.com/features/actions)\n    - [Code QualityQuality analysis, fixes, and enforcement](https://github.com/features/code-quality)\n    - [CodespacesCloud development environments](https://github.com/features/codespaces)\n\n  - Secure\n\n    - [Code SecurityVulnerability detection and remediation](https://github.com/security/advanced-security/code-security)\n    - [Secret ProtectionSecret scanning and leak prevention](https://github.com/security/advanced-security/secret-protection)\n\n[All Features](https://github.com/features)\n\n- Developers\n\n\n\n\n\n  - Learn\n\n    - [Documentation](https://docs.github.com/en)\n    - [Training](https://learn.github.com/skills)\n    - [Certifications](https://learn.github.com/credentials)\n\n  - Build\n\n    - [Build with Copilot](https://github.com/features/ai)\n    - [Customize Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview)\n    - [Integrations](https://github.com/marketplace)\n\n  - Explore\n\n    - [Trending repos](https://github.com/trending)\n    - [GitHub Sponsors](https://github.com/open-source/sponsors)\n    - [Developer articles](https://github.com/resources/articles)\n\n  - Changelog\n\n    - [![](https://github.githubassets.com/assets/changelog-f3cfe2d3a6b4818b.webp)![](https://github.githubassets.com/assets/changelog-dark-8aa733db00350e61.webp)ChangelogYour source for the latest features, improvements, and fixes across GitHub products, all in one place.](https://github.blog/changelog/)\n\n- Businesses\n\n\n\n\n\n  - By Stage\n\n    - [Enterprises](https://github.com/enterprise)\n    - [Small and medium teams](https://github.com/team)\n    - [Startups](https://github.com/enterprise/startups)\n    - [Nonprofits](https://github.com/solutions/industry/nonprofits)\n\n  - By Industry\n\n    - [Healthcare](https://github.com/solutions/industry/healthcare)\n    - [Financial services](https://github.com/solutions/industry/financial-services)\n    - [Manufacturing](https://github.com/solutions/industry/manufacturing)\n    - [Government](https://github.com/solutions/industry/government)\n    - [See all industries](https://github.com/solutions/industry)\n\n  - Evaluate GitHub\n\n    - [Why GitHub](https://github.com/why-github)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Business insights](https://github.com/solutions/executive-insights)\n    - [Trust Center](https://github.com/trust-center)\n\n  - Add-ons\n\n    - [GitHub Advanced SecurityEnterprise-grade code security](https://github.com/security/advanced-security)\n    - [Copilot for businessEnterprise-grade AI features](https://github.com/features/copilot/copilot-business)\n    - [Premium SupportEnterprise-grade 24/7 support](https://github.com/enterprise/premium-support)\n\n- Resources\n\n\n\n\n\n  - Learn & Connect\n\n    - [Documentation](https://docs.github.com/en)\n    - [Resource center](https://github.com/resources)\n    - [Blog](https://github.blog/)\n    - [Events & webinars](https://github.com/resources/events)\n    - [Community Forum](https://github.com/orgs/community/discussions)\n    - [Customer Stories](https://github.com/customer-stories)\n    - [Integrations](https://github.com/marketplace)\n\n  - Support\n\n    - [Customer support](https://help.github.com/)\n    - [Training](https://learn.github.com/skills)\n    - [GitHub Status](https://www.githubstatus.com/)\n\n  - Company\n\n    - [About](https://github.com/about)\n    - [Partners](https://github.com/partners)\n    - [Changelog](https://github.blog/changelog/)\n\n  - GitHub Universe\n\n    - [![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)![](https://github.githubassets.com/assets/universe-9af583553ea01049.webp)GitHub UniverseThe event for developers, by developers — talks, workshops, and what’s next for GitHub.](https://githubuniverse.com/)\n\n- [Pricing](https://github.com/pricing)\n\nSearch `/`\n\n[Sign in](https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask)\n\n[Sign up](https://github.com/signup?ref_cta=Sign+up&ref_loc=header+logged+out&ref_page=%2F%3Cuser-name%3E%2F%3Crepo-name%3E&source=header-repo&source_repo=pallets%2Fflask)\n\nAppearance settings\n\nYou signed in with another tab or window. [Reload](https://github.com/pallets/flask) to refresh your session.You signed out in another tab or window. [Reload](https://github.com/pallets/flask) to refresh your session.You switched accounts on another tab or window. [Reload](https://github.com/pallets/flask) to refresh your session.Dismiss alert\n\n{{ message }}\n\n1. [pallets](https://github.com/pallets)\n2. [flask](https://github.com/pallets/flask)\n\n## Repository navigation\n\n- [Code](https://github.com/pallets/flask)\n- [Issues1 (1)](https://github.com/pallets/flask/issues)\n- [Pull requests3 (3)](https://github.com/pallets/flask/pulls)\nOnly collaborators can create PRs- [Actions](https://github.com/pallets/flask/actions)\n- [Security and quality3 (3)](https://github.com/pallets/flask/security)\n- [Insights](https://github.com/pallets/flask/insights)\n\nMore items\n\n![pallets](https://avatars.githubusercontent.com/u/16748505?s=60&v=4)\n\n**[flask](https://github.com/pallets/flask)**\n\nPublic\n\n- Sponsor\n- [Notifications](https://github.com/login?return_to=%2Fpallets%2Fflask) You must be signed in to change notification settings\n- [Fork17.4k (17.4k)](https://github.com/login?return_to=%2Fpallets%2Fflask)\n- [Star73.8k (73.8k)](https://github.com/login?return_to=%2Fpallets%2Fflask) You must be signed in to star a repository\n\n## About\n\nThe Python micro framework for building web applications.\n\n[flask.palletsprojects.com](https://flask.palletsprojects.com/)\n\n### Topics\n\n[flask](https://github.com/topics/flask) [jinja](https://github.com/topics/jinja) [pallets](https://github.com/topics/pallets) [python](https://github.com/topics/python) [web-framework](https://github.com/topics/web-framework) [werkzeug](https://github.com/topics/werkzeug) [wsgi](https://github.com/topics/wsgi)\n\n### Resources\n\n[Readme](https://github.com/pallets/flask#readme-ov-file)\n\n[BSD-3-Clause license](https://github.com/pallets/flask#BSD-3-Clause-1-ov-file)\n\n### Code of conduct\n\n[Code of conduct](https://github.com/pallets/flask#coc-ov-file)\n\n### Contributing\n\n[Contributing](https://github.com/pallets/flask#contributing-ov-file)\n\n### Security policy\n\n[Security policy](https://github.com/pallets/flask#security-ov-file)\n\n[Activity](https://github.com/pallets/flask/activity)\n\n[Custom properties](https://github.com/pallets/flask/custom-properties)\n\n### Stars\n\n**73.8k** stars\n\n### Watchers\n\n**2.2k** watching\n\n### Forks\n\n[**17.4k** forks](https://github.com/pallets/flask/forks)\n\n[Report repository](https://github.com/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask&report=pallets+%28user%29)\n\nmain\n\n[**4** Branches](https://github.com/pallets/flask/branches) [**69** Tags](https://github.com/pallets/flask/tags)\n\n[Go to Branches page](https://github.com/pallets/flask/branches)[Go to Tags page](https://github.com/pallets/flask/tags)\n\nGo to file\n\nCode\n\nOpen more actions menu\n\n## Latest commit\n\n[![davidism](https://avatars.githubusercontent.com/u/1242887?v=4&size=40)](https://github.com/davidism)[davidism](https://github.com/pallets/flask/commits?author=davidism)\n\n[add](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e)`versionchanged` [for ctx signature change (](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e) [#6176](https://github.com/pallets/flask/pull/6176) [)](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e)\n\nsuccess\n\n2 months agoOct 30, 2026\n\n[49943b5](https://github.com/pallets/flask/commit/49943b5a94413a530761350f04e896f76e8d620e) · 2 months agoOct 30, 2026\n\n## History\n\n[5,566 Commits](https://github.com/pallets/flask/commits/main/)\n\nOpen commit details\n\n[View commit history for this file.](https://github.com/pallets/flask/commits/main/) 5,566 Commits\n\n## Folders and files\n\n| Name | Name | Last commit message | Last commit date |\n| --- | --- | --- | --- |\n| [.devcontainer](https://github.com/pallets/flask/tree/main/.devcontainer \".devcontainer\") | [.devcontainer](https://github.com/pallets/flask/tree/main/.devcontainer \".devcontainer\") | [update project files (](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") [#5457](https://github.com/pallets/flask/pull/5457) [)](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") | 2 years agoApr 7, 2024 |\n| [.github](https://github.com/pallets/flask/tree/main/.github \".github\") | [.github](https://github.com/pallets/flask/tree/main/.github \".github\") | [drop support for Python 3.10](https://github.com/pallets/flask/commit/7689f98403e2c0b0bc8d1031e60f8cff2620e86a \"drop support for Python 3.10\") | 2 months agoOct 7, 2026 |\n| [docs](https://github.com/pallets/flask/tree/main/docs \"docs\") | [docs](https://github.com/pallets/flask/tree/main/docs \"docs\") | [fix example typo](https://github.com/pallets/flask/commit/d04a0c15a83c78186cf31dc5d226b3110321b9e5 \"fix example typo\") | 2 months agoOct 30, 2026 |\n| [examples](https://github.com/pallets/flask/tree/main/examples \"examples\") | [examples](https://github.com/pallets/flask/tree/main/examples \"examples\") | [update dependencies](https://github.com/pallets/flask/commit/ff6fa22f4d961a28567db11430208b964620f511 \"update dependencies\") | 5 months agoJul 30, 2026 |\n| [src/flask](https://github.com/pallets/flask/tree/main/src/flask \"This path skips through empty directories\") | [src/flask](https://github.com/pallets/flask/tree/main/src/flask \"This path skips through empty directories\") | [add `versionchanged` for ctx signature change](https://github.com/pallets/flask/commit/bfc8f983871dcadf0492578d9ab72d951b34c19c \"add `versionchanged` for ctx signature change\") | 2 months agoOct 30, 2026 |\n| [tests](https://github.com/pallets/flask/tree/main/tests \"tests\") | [tests](https://github.com/pallets/flask/tree/main/tests \"tests\") | [werkzeug 3.2 compat](https://github.com/pallets/flask/commit/f2ef7a553e800989f5e7c4ed4487dfd011c6dd40 \"werkzeug 3.2 compat\") | 2 months agoOct 30, 2026 |\n| [.editorconfig](https://github.com/pallets/flask/blob/main/.editorconfig \".editorconfig\") | [.editorconfig](https://github.com/pallets/flask/blob/main/.editorconfig \".editorconfig\") | [update project files (](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") [#5457](https://github.com/pallets/flask/pull/5457) [)](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") | 2 years agoApr 7, 2024 |\n| [.gitignore](https://github.com/pallets/flask/blob/main/.gitignore \".gitignore\") | [.gitignore](https://github.com/pallets/flask/blob/main/.gitignore \".gitignore\") | [use uv](https://github.com/pallets/flask/commit/0109e496f6ca68de29480fe6413e81b1d3f86aa9 \"use uv\") | last yearMay 12, 2025 |\n| [.pre-commit-config.yaml](https://github.com/pallets/flask/blob/main/.pre-commit-config.yaml \".pre-commit-config.yaml\") | [.pre-commit-config.yaml](https://github.com/pallets/flask/blob/main/.pre-commit-config.yaml \".pre-commit-config.yaml\") | [update dependencies](https://github.com/pallets/flask/commit/ff6fa22f4d961a28567db11430208b964620f511 \"update dependencies\") | 5 months agoJul 30, 2026 |\n| [.readthedocs.yaml](https://github.com/pallets/flask/blob/main/.readthedocs.yaml \".readthedocs.yaml\") | [.readthedocs.yaml](https://github.com/pallets/flask/blob/main/.readthedocs.yaml \".readthedocs.yaml\") | [use uv](https://github.com/pallets/flask/commit/0109e496f6ca68de29480fe6413e81b1d3f86aa9 \"use uv\") | last yearMay 12, 2025 |\n| [CHANGES.rst](https://github.com/pallets/flask/blob/main/CHANGES.rst \"CHANGES.rst\") | [CHANGES.rst](https://github.com/pallets/flask/blob/main/CHANGES.rst \"CHANGES.rst\") | [fix link](https://github.com/pallets/flask/commit/41cb747cd5a9b43da43bf809ad974722542603db \"fix link\") | 2 months agoOct 7, 2026 |\n| [LICENSE.txt](https://github.com/pallets/flask/blob/main/LICENSE.txt \"LICENSE.txt\") | [LICENSE.txt](https://github.com/pallets/flask/blob/main/LICENSE.txt \"LICENSE.txt\") | [update project files (](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") [#5457](https://github.com/pallets/flask/pull/5457) [)](https://github.com/pallets/flask/commit/87d5f5b9a9697434e6d972b021201105eabb54e6 \"update project files (#5457)  * update pre-commit hook * upgrade pip with venv * update description and version * show url in publish environment * update versions * update versions, separate typing job * use dependabot grouped updates   ignore upload/download-artifact until slsa updates * use sphinx.ext.extlinks instead of sphinx-issues * update dev dependencies * update editorconfig * update gitignore * update .readthedocs.yaml * license is txt, readme is md * update pyproject.toml   add typed classifier   add pyright config   simplify urls * tox builds docs in place * update min test py version * add tox env to update all dev dependencies * update issue and pr templates * rename security docs page to not conflict with org policy file * simplify matrix\") | 2 years agoApr 7, 2024 |\n| [README.md](https://github.com/pallets/flask/blob/main/README.md \"README.md\") | [README.md](https://github.com/pallets/flask/blob/main/README.md \"README.md\") | [svg logo](https://github.com/pallets/flask/commit/85cc71046475f9cb3efd17d496356795961249f9 \"svg logo\") | last yearJun 12, 2025 |\n| [pyproject.toml](https://github.com/pallets/flask/blob/main/pyproject.toml \"pyproject.toml\") | [pyproject.toml](https://github.com/pallets/flask/blob/main/pyproject.toml \"pyproject.toml\") | [drop support for Python 3.10](https://github.com/pallets/flask/commit/7689f98403e2c0b0bc8d1031e60f8cff2620e86a \"drop support for Python 3.10\") | 2 months agoOct 7, 2026 |\n| [uv.lock](https://github.com/pallets/flask/blob/main/uv.lock \"uv.lock\") | [uv.lock](https://github.com/pallets/flask/blob/main/uv.lock \"uv.lock\") | [drop support for Python 3.10](https://github.com/pallets/flask/commit/7689f98403e2c0b0bc8d1031e60f8cff2620e86a \"drop support for Python 3.10\") | 2 months agoOct 7, 2026 |\n| View all files |\n\n## Repository files navigation\n\n- [README](https://github.com/pallets/flask#)\n- [Code of conduct](https://github.com/pallets/flask#)\n- [Contributing](https://github.com/pallets/flask#)\n- [BSD-3-Clause license](https://github.com/pallets/flask#)\n- [Security](https://github.com/pallets/flask#)\n\nMore items\n\n![](https://raw.githubusercontent.com/pallets/flask/refs/heads/stable/docs/_static/flask-name.svg)\n\n# Flask\n\n[Permalink: Flask](https://github.com/pallets/flask#flask)\n\nFlask is a lightweight [WSGI](https://wsgi.readthedocs.io/) web application framework. It is designed\nto make getting started quick and easy, with the ability to scale up to\ncomplex applications. It began as a simple wrapper around [Werkzeug](https://werkzeug.palletsprojects.com/)\nand [Jinja](https://jinja.palletsprojects.com/), and has become one of the most popular Python web\napplication frameworks.\n\nFlask offers suggestions, but doesn't enforce any dependencies or\nproject layout. It is up to the developer to choose the tools and\nlibraries they want to use. There are many extensions provided by the\ncommunity that make adding new functionality easy.\n\n## A Simple Example\n\n[Permalink: A Simple Example](https://github.com/pallets/flask#a-simple-example)\n\n```\n# save this as app.py\nfrom flask import Flask\n\napp = Flask(__name__)\n\n@app.route(\"/\")\ndef hello():\n    return \"Hello, World!\"\n```\n\n```\n$ flask run\n  * Running on http://127.0.0.1:5000/ (Press CTRL+C to quit)\n```\n\n## Donate\n\n[Permalink: Donate](https://github.com/pallets/flask#donate)\n\nThe Pallets organization develops and supports Flask and the libraries\nit uses. In order to grow the community of contributors and users, and\nallow the maintainers to devote more time to the projects, [please\\\ndonate today](https://palletsprojects.com/donate).\n\n## Contributing\n\n[Permalink: Contributing](https://github.com/pallets/flask#contributing)\n\nSee our [detailed contributing documentation](https://palletsprojects.com/contributing/) for many ways to\ncontribute, including reporting issues, requesting features, asking or answering\nquestions, and making PRs.\n\n## About\n\nThe Python micro framework for building web applications.\n\n[flask.palletsprojects.com](https://flask.palletsprojects.com/)\n\n### Topics\n\n[flask](https://github.com/topics/flask) [jinja](https://github.com/topics/jinja) [pallets](https://github.com/topics/pallets) [python](https://github.com/topics/python) [web-framework](https://github.com/topics/web-framework) [werkzeug](https://github.com/topics/werkzeug) [wsgi](https://github.com/topics/wsgi)\n\n### Resources\n\n[Readme](https://github.com/pallets/flask#readme-ov-file)\n\n[BSD-3-Clause license](https://github.com/pallets/flask#BSD-3-Clause-1-ov-file)\n\n### Code of conduct\n\n[Code of conduct](https://github.com/pallets/flask#coc-ov-file)\n\n### Contributing\n\n[Contributing](https://github.com/pallets/flask#contributing-ov-file)\n\n### Security policy\n\n[Security policy](https://github.com/pallets/flask#security-ov-file)\n\n[Activity](https://github.com/pallets/flask/activity)\n\n[Custom properties](https://github.com/pallets/flask/custom-properties)\n\n### Stars\n\n**73.8k** stars\n\n### Watchers\n\n**2.2k** watching\n\n### Forks\n\n[**17.4k** forks](https://github.com/pallets/flask/forks)\n\n[Report repository](https://github.com/contact/report-content?content_url=https%3A%2F%2Fgithub.com%2Fpallets%2Fflask&report=pallets+%28user%29)\n\n## [Releases](https://github.com/pallets/flask/releases) 38 (38)\n\n[3.1.3Latest\\\n\\\n10 months agoFeb 19, 2026](https://github.com/pallets/flask/releases/tag/3.1.3)\n\n[\\+ 37 releases](https://github.com/pallets/flask/releases)\n\n## Sponsor this project\n\n- [![@pallets](https://avatars.githubusercontent.com/u/16748505?s=64&v=4)](https://github.com/pallets) [**pallets**](https://github.com/pallets) PalletsSponsor @pallets\n\n- [https://palletsprojects.com/donate](https://palletsprojects.com/donate)\n- ![](https://github.githubassets.com/assets/tidelift-8cea37dea8fc.svg)[tidelift.com/funding/github/pypi/Flask](https://tidelift.com/funding/github/pypi/Flask)\n- ![](https://github.githubassets.com/assets/thanks_dev-0fe87803d1ed.svg)[thanks.dev/u/gh/pallets](https://thanks.dev/u/gh/pallets)\n\n[Learn more about GitHub Sponsors](https://github.com/sponsors)\n\n## [Used by](https://github.com/pallets/flask/network/dependents) 2.8M (2.8M)\n\n[![@robpitcher](https://avatars.githubusercontent.com/u/13648061?s=64&v=4)![@robohun](https://avatars.githubusercontent.com/u/287470524?s=64&v=4)![@matebenyovszky](https://avatars.githubusercontent.com/u/57362482?s=64&v=4)![@agenthatchery](https://avatars.githubusercontent.com/u/262902456?s=64&v=4)![@onidata](https://avatars.githubusercontent.com/u/17320787?s=64&v=4)\\\n\\+ 2,761,066](https://github.com/pallets/flask/network/dependents)\n\n## [Contributors](https://github.com/pallets/flask/graphs/contributors) 729 (729)\n\n- [![@davidism](https://avatars.githubusercontent.com/u/1242887?s=64&v=4)](https://github.com/davidism)\n- [![@mitsuhiko](https://avatars.githubusercontent.com/u/7396?s=64&v=4)](https://github.com/mitsuhiko)\n- [![@untitaker](https://avatars.githubusercontent.com/u/837573?s=64&v=4)](https://github.com/untitaker)\n- [![@dependabot-preview[bot]](https://avatars.githubusercontent.com/in/2141?s=64&v=4)](https://github.com/apps/dependabot-preview)\n- [![@rduplain](https://avatars.githubusercontent.com/u/36428?s=64&v=4)](https://github.com/rduplain)\n- [![@greyli](https://avatars.githubusercontent.com/u/12967000?s=64&v=4)](https://github.com/greyli)\n- [![@DasIch](https://avatars.githubusercontent.com/u/182316?s=64&v=4)](https://github.com/DasIch)\n- [![@dependabot[bot]](https://avatars.githubusercontent.com/in/29110?s=64&v=4)](https://github.com/apps/dependabot)\n- [![@kennethreitz](https://avatars.githubusercontent.com/u/119893?s=64&v=4)](https://github.com/kennethreitz)\n- [![@pre-commit-ci[bot]](https://avatars.githubusercontent.com/in/68672?s=64&v=4)](https://github.com/apps/pre-commit-ci)\n- [![@pgjones](https://avatars.githubusercontent.com/u/1391482?s=64&v=4)](https://github.com/pgjones)\n- [![@keyan](https://avatars.githubusercontent.com/u/6401746?s=64&v=4)](https://github.com/keyan)\n- [![@ThiefMaster](https://avatars.githubusercontent.com/u/179599?s=64&v=4)](https://github.com/ThiefMaster)\n- [![@defuz](https://avatars.githubusercontent.com/u/276041?s=64&v=4)](https://github.com/defuz)\n\n[\\+ 715 contributors](https://github.com/pallets/flask/graphs/contributors)\n\n## Languages\n\n- [Python99.9%](https://github.com/pallets/flask/search?l=python)\n- [Other0.1%](https://github.com/pallets/flask/search?l=Other)\n\n## Footer\n\n[GitHub Homepage](https://github.com/)\n© 2026 GitHub, Inc.\n\n\n### Footer navigation\n\n- [Terms](https://docs.github.com/site-policy/github-terms/github-terms-of-service)\n- [Privacy](https://docs.github.com/site-policy/privacy-policies/github-privacy-statement)\n- [Security](https://github.com/security)\n- [Status](https://www.githubstatus.com/)\n- [Community](https://github.community/)\n- [Docs](https://docs.github.com/)\n- [Contact](https://support.github.com/?tags=dotcom-footer)\n- Manage cookies\n\n- Do not share my personal information\n\n\nYou can’t perform that action at this time.",
+    "metadata": {
+     "alternates": [
+      {
+       "href": "https://github.githubassets.com/favicons/favicon.png",
+       "type": "image/png"
+      }
+     ],
+     "analytics-location": "/<user-name>/<repo-name>",
+     "apple-itunes-app": "app-id=1477376905, app-argument=https://github.com/pallets/flask",
+     "browser-errors-url": "https://api.github.com/_private/browser/errors",
+     "browser-stats-url": "https://api.github.com/_private/browser/stats",
+     "cacheState": "hit",
+     "cachedAt": "2026-12-29T19:20:03.647Z",
+     "client-route-pattern": "/:owner/:repo",
+     "color-scheme": "light dark",
+     "concurrencyLimited": false,
+     "contentType": "text/html; charset=utf-8",
+     "current-catalog-service-hash": "f3abb0cc802f3d7b95fc8762b94bdcb13bf39634c40c357301c4aa1d67a256fb",
+     "description": "The Python micro framework for building web applications. - pallets/flask",
+     "disable-turbo": "false",
+     "expected-hostname": "github.com",
+     "favicon": "https://github.githubassets.com/favicons/favicon.svg",
+     "fb:app_id": "1401488693436528",
+     "fetch-nonce": "v2:6dfa2190-a180-0786-64b8-c0e39172b29d",
+     "github-keyboard-shortcuts": "repository,copilot",
+     "go-import": "github.com/pallets/flask git https://github.com/pallets/flask.git",
+     "google-site-verification": "Apib7-x98H0j5cPqHWwSMm6dNU4GmODRoqxLiDzdx9I",
+     "headings": [
+      {
+       "level": 2,
+       "text": "Navigation Menu"
+      },
+      {
+       "level": 2,
+       "text": "Repository navigation"
+      },
+      {
+       "level": 2,
+       "text": "About"
+      },
+      {
+       "level": 3,
+       "text": "Topics"
+      },
+      {
+       "level": 3,
+       "text": "Resources"
+      },
+      {
+       "level": 3,
+       "text": "Code of conduct"
+      },
+      {
+       "level": 3,
+       "text": "Contributing"
+      },
+      {
+       "level": 3,
+       "text": "Security policy"
+      },
+      {
+       "level": 3,
+       "text": "Stars"
+      },
+      {
+       "level": 3,
+       "text": "Watchers"
+      },
+      {
+       "level": 3,
+       "text": "Forks"
+      },
+      {
+       "level": 2,
+       "text": "Latest commit"
+      },
+      {
+       "level": 2,
+       "text": "History"
+      },
+      {
+       "level": 2,
+       "text": "Folders and files"
+      },
+      {
+       "level": 2,
+       "text": "Repository files navigation"
+      },
+      {
+       "level": 1,
+       "text": "Flask"
+      },
+      {
+       "level": 2,
+       "text": "A Simple Example"
+      },
+      {
+       "level": 2,
+       "text": "Donate"
+      },
+      {
+       "level": 2,
+       "text": "Contributing"
+      },
+      {
+       "level": 2,
+       "text": "About"
+      },
+      {
+       "level": 3,
+       "text": "Topics"
+      },
+      {
+       "level": 3,
+       "text": "Resources"
+      },
+      {
+       "level": 3,
+       "text": "Code of conduct"
+      },
+      {
+       "level": 3,
+       "text": "Contributing"
+      },
+      {
+       "level": 3,
+       "text": "Security policy"
+      },
+      {
+       "level": 3,
+       "text": "Stars"
+      },
+      {
+       "level": 3,
+       "text": "Watchers"
+      },
+      {
+       "level": 3,
+       "text": "Forks"
+      },
+      {
+       "level": 2,
+       "text": "Releases38 (38)"
+      },
+      {
+       "level": 2,
+       "text": "Sponsor this project"
+      },
+      {
+       "level": 2,
+       "text": "Used by2.8M (2.8M)"
+      },
+      {
+       "level": 2,
+       "text": "Contributors729 (729)"
+      },
+      {
+       "level": 2,
+       "text": "Languages"
+      },
+      {
+       "level": 2,
+       "text": "Footer"
+      },
+      {
+       "level": 3,
+       "text": "Footer navigation"
+      }
+     ],
+     "hostname": "github.com",
+     "hovercard-subject-tag": "repository:596892",
+     "html-safe-nonce": "7c007b6086716a4ba1fc37ef1404765721b4f46872823b76e4856a40e1f284c6",
+     "language": "en",
+     "markdownSource": "html-conversion",
+     "octolytics-dimension-repository_id": "596892",
+     "octolytics-dimension-repository_is_fork": "false",
+     "octolytics-dimension-repository_network_root_id": "596892",
+     "octolytics-dimension-repository_network_root_nwo": "pallets/flask",
+     "octolytics-dimension-repository_nwo": "pallets/flask",
+     "octolytics-dimension-repository_public": "true",
+     "octolytics-dimension-user_id": "16748505",
+     "octolytics-dimension-user_login": "pallets",
+     "octolytics-url": "https://collector.github.com/github/collect",
+     "og:description": "The Python micro framework for building web applications. - pallets/flask",
+     "og:image": "https://repository-images.githubusercontent.com/596892/21403b63-db85-4177-9553-ef6382a98bf1",
+     "og:image:alt": "The Python micro framework for building web applications. - pallets/flask",
+     "og:site_name": "GitHub",
+     "og:title": "GitHub - pallets/flask: The Python micro framework for building web applications.",
+     "og:type": "object",
+     "og:url": "https://github.com/pallets/flask",
+     "ogDescription": "The Python micro framework for building web applications. - pallets/flask",
+     "ogImage": "https://repository-images.githubusercontent.com/596892/21403b63-db85-4177-9553-ef6382a98bf1",
+     "ogSiteName": "GitHub",
+     "ogTitle": "GitHub - pallets/flask: The Python micro framework for building web applications.",
+     "ogUrl": "https://github.com/pallets/flask",
+     "proxyUsed": "basic",
+     "react-import-map": "@github/wp-runtime,react,react-dom,react-dom/client,react-dom/profiling,react-is,react/compiler-runtime,react/jsx-dev-runtime,react/jsx-runtime,scheduler@2733f4e4423e",
+     "react-profiling": "0",
+     "release": "3e47b4e52c6e04494d955b102810fef3650c813a",
+     "request-id": "DDCB:30A4D:A472B4:C24BE2:6B3407E1",
+     "route-action": "disambiguate",
+     "route-controller": "files",
+     "route-pattern": "/:user_id/:repository",
+     "scrapeId": "01a2cbc9-f9ec-747f-937f-774f4ecaca46",
+     "sourceURL": "https://github.com/pallets/flask",
+     "statusCode": 200,
+     "theme-color": "#1e2327",
+     "title": "GitHub - pallets/flask: The Python micro framework for building web applications. · GitHub",
+     "turbo-body-classes": "logged-out env-production page-responsive",
+     "turbo-cache-control": [
+      "no-preview",
+      "no-cache"
+     ],
+     "twitter:card": "summary_large_image",
+     "twitter:description": "The Python micro framework for building web applications. - pallets/flask",
+     "twitter:image": "https://repository-images.githubusercontent.com/596892/21403b63-db85-4177-9553-ef6382a98bf1",
+     "twitter:site": "@github",
+     "twitter:title": "GitHub - pallets/flask: The Python micro framework for building web applications.",
+     "ui-target": "full",
+     "url": "https://github.com/pallets/flask",
+     "user-login": "",
+     "viewport": "width=device-width",
+     "visitor-hmac": "9fe0b5a83d044de3d5319ad334e6f219cc5644de591e7a88656c2c7b4cb67ada",
+     "visitor-payload": "eyJyZWZlcnJlciI6Imh0dHBzOi8vZ2l0aHViLmNvbS8iLCJyZXF1ZXN0X2lkIjoiRERDQjozMEE0RDpBNDcyQjQ6QzI0QkUyOjZCMzQwN0UxIiwidmlzaXRvcl9pZCI6IjkxMDI1ODcyMjAzMDM1NDYzMzciLCJyZWdpb25fZWRnZSI6ImlhZCIsInJlZ2lvbl9yZW5kZXIiOiJpYWQifQ=="
+    }
+   },
+   "success": true
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 932
+ }
+}

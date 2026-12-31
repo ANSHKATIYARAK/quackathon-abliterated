@@ -49,6 +49,8 @@ The engine fills `claim.facts`. Any key can be missing.
 | `currency` | `base`, `quote`, `date`, `field`, `value` | `rate` |
 | `general` | `query` | |
 
+`negated` is `"true"` when the text denies the value ("was not written by X"). Source files ignore it: the engine turns their answer around.
+
 `value` is always text: `"2015"`, `"false"`, `"71.34"`. Dates are `YYYY-MM-DD`.
 
 ## API for the web page

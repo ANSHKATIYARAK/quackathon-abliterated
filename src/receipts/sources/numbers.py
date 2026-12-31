@@ -36,6 +36,17 @@ _NUMBER_RE = re.compile(
     re.IGNORECASE | re.VERBOSE,
 )
 
+# "over 100,000", "at least 5 million", "under 80", "100k+"
+_LIMIT_RE = re.compile(
+    r"""^\s*(?:
+    (?P<over>over|above|more\s+than|greater\s+than|>(?!=))
+    |(?P<least>at\s+least|>=|≥)
+    |(?P<under>under|below|less\s+than|fewer\s+than|<(?!=))
+    |(?P<most>at\s+most|<=|≤)
+    )\s*(?P<number>.+)$""",
+    re.IGNORECASE | re.VERBOSE,
+)
+
 _LIVE_TOLERANCE = Decimal("0.02")
 
 
@@ -69,10 +80,24 @@ def _parse_claimed(claimed: str) -> tuple[Decimal, Decimal, int]:
     return mantissa, scale, decimals
 
 
+def _limit(claimed: str) -> tuple[str | None, str]:
+    """Split "over 100,000" into ("over", "100,000"). Plain numbers have no limit."""
+    if not isinstance(claimed, str):
+        return None, claimed
+    if match := _LIMIT_RE.match(claimed):
+        kind = next(k for k in ("over", "least", "under", "most") if match[k])
+        return kind, match["number"]
+    if claimed.rstrip().endswith("+"):
+        return "least", claimed.rstrip()[:-1]
+    return None, claimed
+
+
 def same_number(claimed: str, actual: float, live: bool = False, slack: float = 0) -> bool:
     """Return True if `actual` matches `claimed` at the claim's precision (or within 2% if live).
 
-    `slack` allows an extra difference, in the same unit as `actual`."""
+    `slack` allows an extra difference, in the same unit as `actual`.
+    For "over 100,000" or "at least 5 million", return True if `actual` is on that side."""
+    limit, claimed = _limit(claimed)
     mantissa, scale, decimals = _parse_claimed(claimed)
 
     if isinstance(actual, bool) or not isinstance(actual, (int, float, Decimal)):
@@ -86,6 +111,19 @@ def same_number(claimed: str, actual: float, live: bool = False, slack: float = 
         return False
     if actual_dec.is_nan() or actual_dec.is_infinite():
         return False
+
+    if limit:
+        number = mantissa * scale
+        within = {
+            "over": actual_dec > number,
+            "least": actual_dec >= number,
+            "under": actual_dec < number,
+            "most": actual_dec <= number,
+        }[limit]
+        margin = max(Decimal(str(slack)), _LIVE_TOLERANCE * abs(actual_dec) if live else 0)
+        if not within and margin and abs(actual_dec - number) <= margin:
+            raise ValueError(f"{actual} is too close to call for a changing number")
+        return within
 
     scaled_actual = actual_dec / scale
     half_step = Decimal("0.5") * (Decimal(10) ** -decimals)

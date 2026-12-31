@@ -8,15 +8,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from receipts.api import create_app
-from receipts.contracts import CallResult, CheckResult, Claim, Evidence
+from receipts.contracts import Call, CallResult, CheckResult, Claim, Evidence
 from receipts.engine import checker as checker_module
+from receipts.engine import split as split_module
 from receipts.engine.checker import Checker
 from receipts.engine.discover import Choice, Need, discover
-from receipts.engine.judge import Finding, Findings, combine, find_quote, keep_real_quotes
+from receipts.engine.judge import Finding, Findings, combine, find_quote, is_about, keep_real_quotes
 from receipts.engine.llm import LLM, LLMError
 from receipts.engine.safety import clean, clean_page, gives_orders
 from receipts.engine.settings import load
-from receipts.engine.split import RawClaim, RawClaims, place
+from receipts.engine.split import RawClaim, RawClaims, place, says_yes, tidy_facts
 from receipts.engine.web import Page, Passage, best_passages
 
 API = Path(__file__).parents[2] / "samples" / "api"
@@ -56,7 +57,7 @@ def test_made_up_and_overlapping_claims_are_dropped():
 
 def test_facts_are_tidied():
     facts = {"name": "lodash", "field": "vulnerable", "value": False, "mood": "x", "version": None}
-    claim = place("a", [RawClaim(text="a", kind="package", facts=facts)])[0]
+    claim = place("a is safe", [RawClaim(text="a is safe", kind="package", facts=facts)])[0]
     assert claim.facts == {"name": "lodash", "field": "vulnerable", "value": "false"}
     odd = place("a", [RawClaim(text="a", kind="company", facts={"field": "ceo"})])[0]
     assert (odd.kind, odd.facts) == ("general", {"query": "a"})
@@ -158,14 +159,27 @@ def test_model_rate_limit_waits_as_long_as_it_is_told(monkeypatch):
     monkeypatch.setattr("receipts.engine.llm.asyncio.sleep", sleep)
     replies = [
         httpx.Response(429, headers={"retry-after": "7"}),
-        httpx.Response(429),
-        httpx.Response(429, headers={"retry-after": "900"}),
+        httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "23s"}]}}]'),
+        httpx.Response(429, headers={"retry-after": "60"}),
         httpx.Response(200, json={"choices": [{"message": {"content": '{"findings": []}'}}]}),
     ]
     transport = httpx.MockTransport(lambda _: replies.pop(0))
     model = LLM("https://m/v1", "k", "m", transport=transport)
     assert asyncio.run(model.ask("s", "u", Findings)).findings == []
-    assert waits == [0, 7, 8, 20]
+    assert waits == [0, 7, 23, 35]
+
+
+def test_model_stops_at_once_when_the_daily_limit_is_used_up():
+    asked = []
+
+    def handle(request):
+        asked.append(request)
+        return httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "73053s"}]}}]')
+
+    model = LLM("https://m/v1", "k", "m", transport=httpx.MockTransport(handle))
+    with pytest.raises(LLMError, match="usage limit"):
+        asyncio.run(model.ask("s", "u", Findings))
+    assert len(asked) == 1
 
 
 # --- whole checks ---
@@ -308,3 +322,227 @@ def test_settings_file(tmp_path, monkeypatch):
 def test_claim_model_is_strict():
     with pytest.raises(ValueError):
         Claim(id="1", text="a", start=0, end=1, kind="general", extra=1)
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "facts", "want"),
+    [
+        (
+            "Apple did not go public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980", "negated": "true"},
+            ("company", {"field": "ipo_date", "value": "1980", "negated": "true"}),
+        ),
+        (  # the model forgot to say it was denied
+            "Apple didn\u2019t go public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980"},
+            ("general", {"query": "Apple didn\u2019t go public in 1980."}),
+        ),
+        (
+            "It was not written by Ann.",
+            "paper",
+            {"field": "author", "value": False},
+            ("general", {"query": "It was not written by Ann."}),
+        ),
+        (  # yes/no fields already say "false"
+            "The paper was never retracted.",
+            "paper",
+            {"field": "retracted", "value": "false", "negated": True},
+            ("paper", {"field": "retracted", "value": "false"}),
+        ),
+        (
+            "Apple went public in 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980", "negated": "false"},
+            ("company", {"field": "ipo_date", "value": "1980"}),
+        ),
+    ],
+)
+def test_denied_values(text, kind, facts, want):
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=facts)) == want
+
+
+@pytest.mark.parametrize(
+    ("facts", "label"), [({}, "supported"), ({"negated": "true"}, "contradicted")]
+)
+def test_a_match_contradicts_a_claim_that_denies_it(monkeypatch, facts, label):
+    proof = Evidence(source="S", url="https://s", quote="q", stance="supports", why="w")
+    source = SimpleNamespace(
+        plan=lambda c: [Call(route_id="a:get:/b")], read=lambda c, r: [proof.model_copy()]
+    )
+    monkeypatch.setattr(checker_module, "load_source", lambda kind: source)
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="company", facts=facts)
+
+    async def emit(_):
+        pass
+
+    work = checker_module.ClaimWork(claim, FakeProduck({}), FakeLLM(), emit)
+    assert asyncio.run(work.run()).label == label
+
+
+@pytest.mark.parametrize(
+    ("field", "text", "yes"),
+    [
+        ("exists", "The repository a/does-not-exist exists.", True),
+        ("exists", "The repository a/does-not-exist does not exist.", False),
+        ("exists", 'The paper "Not So Fast" is real.', True),
+        ("exists", "The repository a/does-not-exist is made up.", False),
+        ("retracted", "The paper was retracted.", True),
+        ("retracted", "The paper has never been retracted.", False),
+        ("vulnerable", "lodash 4.17.15 has known security vulnerabilities.", True),
+        ("vulnerable", "lodash 4.17.15 has no known security problems and is safe.", False),
+        ("vulnerable", "lodash 4.17.15 is safe to use.", False),
+        ("vulnerable", "lodash 4.17.15 isn't safe.", True),
+        ("vulnerable", "lodash 4.17.15 is not vulnerable to ReDoS.", False),
+    ],
+)
+def test_yes_or_no_comes_from_the_text(field, text, yes):
+    facts = {"field": field, "repo": "a/does-not-exist"}
+    assert says_yes(text, facts) is yes
+    kind = {"retracted": "paper"}.get(field, "package")
+    right, wrong = ("true", "false") if yes else ("false", "true")
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=facts | {"value": right})) == (
+        kind,
+        {k: v for k, v in (facts | {"value": right}).items() if k != "repo" or kind == "package"},
+    )
+    guessed = facts | {"value": wrong}
+    assert tidy_facts(RawClaim(text=text, kind=kind, facts=guessed))[0] == "general"
+
+
+@pytest.mark.parametrize(
+    ("text", "kind", "facts", "kept"),
+    [
+        ("Acme will move to Mars.", "company", {"field": "country", "value": "India"}, False),
+        ("Acme is registered in India.", "company", {"field": "country", "value": "India"}, True),
+        ("Acme plans to move to India.", "company", {"field": "country", "value": "India"}, False),
+        (
+            "Acme listed on December 12, 1980.",
+            "company",
+            {"field": "ipo_date", "value": "1980-12-12"},
+            True,
+        ),
+        ("Acme is listed.", "company", {"field": "ipo_date", "value": "1980-12-12"}, False),
+        (
+            "On 2 January 2020, 1 US dollar was worth about 71.3 rupees.",
+            "currency",
+            {"field": "rate", "value": "about 71.3", "date": "2020-01-02"},
+            True,
+        ),
+        (
+            "pad 1.3.0 is guaranteed to be free of undiscovered bugs.",
+            "package",
+            {"field": "vulnerable", "value": "false"},
+            False,
+        ),
+        (
+            "Acme is worth $1,200 million.",
+            "company",
+            {"field": "market_cap", "value": "$1,200 million"},
+            True,
+        ),
+    ],
+)
+def test_only_values_from_the_text_are_checked(text, kind, facts, kept):
+    assert (tidy_facts(RawClaim(text=text, kind=kind, facts=facts))[0] == kind) is kept
+
+
+@pytest.mark.parametrize(
+    ("claim", "page", "about"),
+    [
+        (
+            "A startup called QuackCompute Labs is worth $200 million.",
+            "A startup with no name.",
+            False,
+        ),
+        ("Bengaluru is the capital of Kerala.", "The capital of Kerala is elsewhere.", True),
+        ("The Eiffel Tower is in London.", "Eiffel Tower, Paris", True),
+        ("water boils at 50 degrees", "It boils at 100 degrees.", True),
+    ],
+)
+def test_a_page_about_something_else_proves_nothing_wrong(claim, page, about):
+    assert is_about(claim, Passage("s", "https://s", page)) is about
+
+
+def test_a_doi_with_a_not_in_it_is_not_a_denial():
+    text = "The paper with DOI 10.9999/does.not.exist.12345 exists in OpenAlex."
+    facts = {"doi": "https://doi.org/10.9999/does.not.exist.12345", "field": "exists"}
+    assert says_yes(text, facts) is True
+
+
+def test_a_source_can_name_a_backup_call(monkeypatch):
+    first, spare = Call(route_id="a:get:/b"), Call(route_id="c:get:/d")
+    proof = Evidence(source="S", url="https://s", quote="q", stance="supports", why="w")
+    source = SimpleNamespace(
+        plan=lambda c: [first],
+        read=lambda c, r: [proof] if r[0].call == spare else [],
+        backup=lambda c, r: [spare],
+    )
+    monkeypatch.setattr(checker_module, "load_source", lambda kind: source)
+    claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts={})
+
+    async def emit(_):
+        pass
+
+    work = checker_module.ClaimWork(claim, FakeProduck({}), FakeLLM(), emit)
+    verdict = asyncio.run(work.run())
+    assert verdict.label == "supported"
+    assert [c.fallback_for for c in verdict.calls] == [None, "a:get:/b"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "facts", "expected"),
+    [
+        (
+            "paper",
+            "The paper (DOI 10.1/x) has never been retracted.",
+            {"doi": "10.1/x", "retracted": "false"},
+            {"doi": "10.1/x", "field": "retracted", "value": "false"},
+        ),
+        (
+            "paper",
+            "The paper with DOI 10.1/x exists in OpenAlex.",
+            {"doi": "10.1/x", "exists": True, "venue": "OpenAlex"},
+            {"doi": "10.1/x", "field": "exists", "value": "true"},
+        ),
+        (
+            "package",
+            "The GitHub repository a/does-not-exist does not exist.",
+            {"name": "a/does-not-exist", "exists": False},
+            {
+                "name": "a/does-not-exist",
+                "repo": "a/does-not-exist",
+                "field": "exists",
+                "value": "false",
+            },
+        ),
+    ],
+)
+def test_a_field_written_as_its_own_key_is_understood(kind, text, facts, expected):
+    raw = split_module.RawClaim(text=text, kind=kind, facts=facts)
+    assert split_module.tidy_facts(raw) == (kind, expected)
+
+
+def test_a_flipped_or_unclear_field_is_still_left_to_the_web():
+    text = "The paper (DOI 10.1/x) has never been retracted."
+    raw = split_module.RawClaim(
+        text=text, kind="paper", facts={"doi": "10.1/x", "retracted": "true"}
+    )
+    assert split_module.tidy_facts(raw)[0] == "general"
+    facts = {"doi": "10.1/x", "year": "2015", "venue": "Nature"}
+    raw = split_module.RawClaim(text="It was in Nature in 2015.", kind="paper", facts=facts)
+    assert split_module.tidy_facts(raw)[0] == "general"
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ('The paper "Deep learning" was rejected twice before Nature accepted it.', "general"),
+        ('Nature was the first journal to accept the paper "Deep learning".', "general"),
+        ('The paper "Deep learning" was published in Nature.', "paper"),
+        ('The paper "Only the First Before Nature" was published in Nature.', "paper"),
+    ],
+)
+def test_a_claim_that_says_more_than_one_field_goes_to_the_web(text, kind):
+    facts = {"title": text.split('"')[1], "field": "venue", "value": "Nature"}
+    assert tidy_facts(RawClaim(text=text, kind="paper", facts=facts))[0] == kind

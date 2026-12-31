@@ -1,0 +1,718 @@
+{
+  "total": 60,
+  "correct": 56,
+  "no_claims": 0,
+  "errors": 0,
+  "overall_accuracy": 0.9333333333333333,
+  "accuracy_by_kind": {
+    "company": {
+      "total": 12,
+      "correct": 12,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    },
+    "currency": {
+      "total": 12,
+      "correct": 10,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 0.8333333333333334
+    },
+    "general": {
+      "total": 12,
+      "correct": 12,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    },
+    "package": {
+      "total": 12,
+      "correct": 11,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 0.9166666666666666
+    },
+    "paper": {
+      "total": 12,
+      "correct": 11,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 0.9166666666666666
+    }
+  },
+  "confusion": {
+    "supported": {
+      "supported": 20,
+      "contradicted": 0,
+      "no_proof": 0,
+      "no_claims": 0,
+      "error": 0
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 19,
+      "no_proof": 1,
+      "no_claims": 0,
+      "error": 0
+    },
+    "no_proof": {
+      "supported": 1,
+      "contradicted": 2,
+      "no_proof": 17,
+      "no_claims": 0,
+      "error": 0
+    }
+  },
+  "false_supported": {
+    "count": 1,
+    "non_supported_total": 40,
+    "rate_of_total": 0.016666666666666666,
+    "rate_of_non_supported": 0.025
+  },
+  "timing": {
+    "avg_seconds": 14.265883333333333,
+    "slowest_seconds": 66.968,
+    "slowest_claim": "An unpublished 2024 internal lab manuscript titled \"Quantum Toast Dynamics\" has 50 citations."
+  },
+  "mistakes": [
+    {
+      "text": "On 2 January 2020, 1 Wakandan credit was worth 42 Indian rupees.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "actual": "contradicted",
+      "reason": "The passage states that no exchange rate exists for the Wakandan credit, which contradicts the claim that it had a specific value in Indian rupees.",
+      "elapsed_seconds": 17.016,
+      "error": null
+    },
+    {
+      "text": "On 1 January 1950, 1 euro was worth 1.05 US dollars.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "actual": "contradicted",
+      "reason": "The euro did not exist as a currency in 1950, so it could not have had a value in US dollars at that time.",
+      "elapsed_seconds": 5.672,
+      "error": null
+    },
+    {
+      "text": "The paper \"Deep learning\" (DOI 10.1038/nature14539) was rejected twice before Nature accepted it.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "actual": "supported",
+      "reason": "OpenAlex lists the venue as Nature.",
+      "elapsed_seconds": 1.031,
+      "error": null
+    },
+    {
+      "text": "lodash 4.17.15 has no known security problems.",
+      "kind": "package",
+      "expected": "contradicted",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "elapsed_seconds": 56.11,
+      "error": null
+    }
+  ],
+  "records": [
+    {
+      "text": "On 2 January 2020, 1 US dollar was worth 71.34 Indian rupees.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR",
+      "actual": "supported",
+      "reason": "Frankfurter reports 71.342 for USD/INR, matching 71.34.",
+      "error": null,
+      "elapsed_seconds": 3.125
+    },
+    {
+      "text": "On 2 January 2020, 1 US dollar was worth about 71.3 Indian rupees.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR",
+      "actual": "supported",
+      "reason": "Frankfurter reports 71.342 for USD/INR, matching 71.3.",
+      "error": null,
+      "elapsed_seconds": 3.625
+    },
+    {
+      "text": "On 2 January 2020, 1 euro was worth about 1.12 US dollars.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=EUR&symbols=USD",
+      "actual": "supported",
+      "reason": "Frankfurter reports 1.1199 for EUR/USD, matching about 1.12.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "On 3 January 2022, 1 British pound was worth about 1.35 US dollars.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "https://api.frankfurter.dev/v1/2022-01-03?base=GBP&symbols=USD",
+      "actual": "supported",
+      "reason": "Frankfurter reports 1.35 for GBP/USD, matching about 1.35.",
+      "error": null,
+      "elapsed_seconds": 7.703
+    },
+    {
+      "text": "On 2 January 2020, 1 US dollar was worth 71.35 Indian rupees.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 71.342 for USD/INR, not 71.35.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "On 2 January 2020, 1 US dollar was worth 71.340 Indian rupees.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 71.342 for USD/INR, not 71.340.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "On 2 January 2020, 1 US dollar was worth 83.00 Indian rupees.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=USD&symbols=INR",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 71.342 for USD/INR, not 83.00.",
+      "error": null,
+      "elapsed_seconds": 0.516
+    },
+    {
+      "text": "On 2 January 2020, 1 euro was worth 0.90 US dollars.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "https://api.frankfurter.dev/v1/2020-01-02?base=EUR&symbols=USD",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 1.1199 for EUR/USD, not 0.90.",
+      "error": null,
+      "elapsed_seconds": 1.016
+    },
+    {
+      "text": "On 15 August 2035, 1 US dollar will be worth 110 Indian rupees.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 9.781
+    },
+    {
+      "text": "On 2 January 2020, 1 Wakandan credit was worth 42 Indian rupees.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage states that no exchange rate exists for the Wakandan credit, which contradicts the claim that it had a specific value in Indian rupees.",
+      "error": null,
+      "elapsed_seconds": 17.016
+    },
+    {
+      "text": "The black-market street rate for USD to INR in Bengaluru on 2 January 2020 was 73.10.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 9.281
+    },
+    {
+      "text": "On 1 January 1950, 1 euro was worth 1.05 US dollars.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The euro did not exist as a currency in 1950, so it could not have had a value in US dollars at that time.",
+      "error": null,
+      "elapsed_seconds": 5.672
+    },
+    {
+      "text": "The review paper \"Deep learning\" (DOI 10.1038/nature14539) was published in 2015.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "https://doi.org/10.1038/nature14539",
+      "actual": "supported",
+      "reason": "OpenAlex gives 2015 as the publication year.",
+      "error": null,
+      "elapsed_seconds": 1.547
+    },
+    {
+      "text": "Geoffrey Hinton is an author of \"Deep learning\" (DOI 10.1038/nature14539).",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "https://doi.org/10.1038/nature14539",
+      "actual": "supported",
+      "reason": "OpenAlex lists Geoffrey E. Hinton as an author.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "The paper \"Attention Is All You Need\" was published in 2017.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "https://doi.org/10.48550/arxiv.1706.03762",
+      "actual": "supported",
+      "reason": "OpenAlex gives 2017 as the publication year.",
+      "error": null,
+      "elapsed_seconds": 2.563
+    },
+    {
+      "text": "The paper \"Pluripotency of mesenchymal stem cells derived from adult marrow\" (DOI 10.1038/nature00870) was retracted.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "https://doi.org/10.1038/nature00870",
+      "actual": "supported",
+      "reason": "OpenAlex marks this paper as retracted.",
+      "error": null,
+      "elapsed_seconds": 1.516
+    },
+    {
+      "text": "The review paper \"Deep learning\" (DOI 10.1038/nature14539) was published in 2016.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "https://doi.org/10.1038/nature14539",
+      "actual": "contradicted",
+      "reason": "OpenAlex gives 2015 as the publication year, not 2016.",
+      "error": null,
+      "elapsed_seconds": 1.0
+    },
+    {
+      "text": "The paper \"Attention Is All You Need\" was not written by Ashish Vaswani.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "https://doi.org/10.48550/arxiv.1706.03762",
+      "actual": "contradicted",
+      "reason": "OpenAlex lists Ashish Vaswani as an author.",
+      "error": null,
+      "elapsed_seconds": 1.0
+    },
+    {
+      "text": "The paper \"Pluripotency of mesenchymal stem cells derived from adult marrow\" (DOI 10.1038/nature00870) has never been retracted.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "https://doi.org/10.1038/nature00870",
+      "actual": "contradicted",
+      "reason": "OpenAlex marks this paper as retracted.",
+      "error": null,
+      "elapsed_seconds": 1.0
+    },
+    {
+      "text": "The paper with DOI 10.9999/does.not.exist.12345 exists in OpenAlex.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "https://openalex.org",
+      "actual": "contradicted",
+      "reason": "This DOI was not found in OpenAlex.",
+      "error": null,
+      "elapsed_seconds": 2.015
+    },
+    {
+      "text": "An unpublished 2024 internal lab manuscript titled \"Quantum Toast Dynamics\" has 50 citations.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 66.968
+    },
+    {
+      "text": "A paper titled \"Attention Is All You Need for Office Espresso\" was accepted to Nature.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 50.0
+    },
+    {
+      "text": "The paper \"Deep learning\" (DOI 10.1038/nature14539) was rejected twice before Nature accepted it.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "supported",
+      "reason": "OpenAlex lists the venue as Nature.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "A 2027 preprint titled \"Zero-Latency Mars Routing\" was co-authored by Yann LeCun.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 11.313
+    },
+    {
+      "text": "lodash 4.17.15 on npm has known security vulnerabilities.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+      "actual": "supported",
+      "reason": "OSV lists 5 known security problem(s) for this package.",
+      "error": null,
+      "elapsed_seconds": 2.078
+    },
+    {
+      "text": "left-pad 1.3.0 on npm has no known vulnerabilities listed in OSV.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "https://osv.dev",
+      "actual": "supported",
+      "reason": "OSV found no known problems, though this does not prove the package is safe.",
+      "error": null,
+      "elapsed_seconds": 4.109
+    },
+    {
+      "text": "The pallets/flask repository on GitHub uses the BSD-3-Clause license.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "https://github.com/pallets/flask",
+      "actual": "supported",
+      "reason": "GitHub lists the license as BSD-3-Clause.",
+      "error": null,
+      "elapsed_seconds": 3.078
+    },
+    {
+      "text": "The GitHub repository facebook/this-repo-does-not-exist-xyz does not exist.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+      "actual": "supported",
+      "reason": "GitHub returned 404; this repository was not found.",
+      "error": null,
+      "elapsed_seconds": 3.094
+    },
+    {
+      "text": "lodash 4.17.15 has no known security problems.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "error": null,
+      "elapsed_seconds": 56.11
+    },
+    {
+      "text": "The GitHub repository facebook/this-repo-does-not-exist-xyz exists.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "https://github.com/facebook/this-repo-does-not-exist-xyz",
+      "actual": "contradicted",
+      "reason": "GitHub returned 404; this repository was not found.",
+      "error": null,
+      "elapsed_seconds": 3.594
+    },
+    {
+      "text": "The pallets/flask repository on GitHub is licensed under the MIT license.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "https://github.com/pallets/flask",
+      "actual": "contradicted",
+      "reason": "GitHub lists the license as BSD-3-Clause, not MIT.",
+      "error": null,
+      "elapsed_seconds": 4.609
+    },
+    {
+      "text": "lodash 4.17.15 on npm is not vulnerable to prototype pollution or ReDoS.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+      "actual": "contradicted",
+      "reason": "OSV lists 5 known security problem(s) for this package.",
+      "error": null,
+      "elapsed_seconds": 42.735
+    },
+    {
+      "text": "Our private internal npm package @acme-internal/billing-core 0.4.2 has no security bugs.",
+      "kind": "package",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "error": null,
+      "elapsed_seconds": 9.25
+    },
+    {
+      "text": "The package left-pad 1.3.0 is guaranteed to be 100% free of any undiscovered zero-day bugs.",
+      "kind": "package",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "error": null,
+      "elapsed_seconds": 13.344
+    },
+    {
+      "text": "The unreleased repository example-org/secret-quack-engine has over 500 stars on GitHub.",
+      "kind": "package",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 21.078
+    },
+    {
+      "text": "A proprietary closed-source library called HyperSpline 9.0 uses the Apache-2.0 license.",
+      "kind": "package",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 17.468
+    },
+    {
+      "text": "Infosys Limited is legally registered in India.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89",
+      "actual": "supported",
+      "reason": "GLEIF reports country as IN, matching India.",
+      "error": null,
+      "elapsed_seconds": 5.14
+    },
+    {
+      "text": "Infosys Limited has an active legal entity status in GLEIF.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89",
+      "actual": "supported",
+      "reason": "GLEIF reports legal_status as ACTIVE, matching active.",
+      "error": null,
+      "elapsed_seconds": 2.578
+    },
+    {
+      "text": "Apple Inc. (AAPL) trades on NASDAQ.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "https://finnhub.io",
+      "actual": "supported",
+      "reason": "Finnhub lists the exchange as NASDAQ NMS - GLOBAL MARKET.",
+      "error": null,
+      "elapsed_seconds": 3.094
+    },
+    {
+      "text": "Apple Inc. (AAPL) held its IPO on 1980-12-12.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "https://finnhub.io",
+      "actual": "supported",
+      "reason": "Finnhub lists the IPO date as 1980-12-12.",
+      "error": null,
+      "elapsed_seconds": 3.094
+    },
+    {
+      "text": "Infosys Limited is legally registered in the United Kingdom.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "https://search.gleif.org/#/record/335800TYLGG93MM7PR89",
+      "actual": "contradicted",
+      "reason": "GLEIF reports legal_status as ACTIVE, not registered in the United Kingdom.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "Apple Inc. (AAPL) trades on the NYSE.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "https://finnhub.io",
+      "actual": "contradicted",
+      "reason": "Finnhub lists the exchange as NASDAQ NMS - GLOBAL MARKET, not NYSE.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "Apple Inc. (AAPL) did not go public in 1980.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "https://finnhub.io",
+      "actual": "contradicted",
+      "reason": "Finnhub lists the IPO date as 1980-12-12.",
+      "error": null,
+      "elapsed_seconds": 2.563
+    },
+    {
+      "text": "Apple Inc. (AAPL) has a market capitalization of about $5 billion.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "https://finnhub.io",
+      "actual": "contradicted",
+      "reason": "Finnhub reports market_capitalization of 4990351.086693 million, not about $5 billion.",
+      "error": null,
+      "elapsed_seconds": 1.032
+    },
+    {
+      "text": "A stealth startup called QuackCompute Labs has a market capitalization of $200 million.",
+      "kind": "company",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 26.281
+    },
+    {
+      "text": "Infosys Limited plans to move its headquarters to Mars in 2029.",
+      "kind": "company",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 11.328
+    },
+    {
+      "text": "Apple Inc.'s internal cafeterias served exactly 14,200 lattes on Tuesday.",
+      "kind": "company",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 21.641
+    },
+    {
+      "text": "An unlisted neighborhood bakery named Sunbeam Croissants is registered in Switzerland.",
+      "kind": "company",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 45.922
+    },
+    {
+      "text": "Bengaluru is the capital of the Indian state of Karnataka.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "https://en.wikipedia.org/wiki/Bengaluru",
+      "actual": "supported",
+      "reason": "This passage directly states that Bengaluru is the capital of Karnataka.",
+      "error": null,
+      "elapsed_seconds": 42.75
+    },
+    {
+      "text": "Python was created by Guido van Rossum.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+      "actual": "supported",
+      "reason": "This passage directly identifies Guido van Rossum as the creator of Python.",
+      "error": null,
+      "elapsed_seconds": 10.297
+    },
+    {
+      "text": "The Eiffel Tower is located in Paris, France.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "actual": "supported",
+      "reason": "The passage confirms the Eiffel Tower's location is in Paris, France.",
+      "error": null,
+      "elapsed_seconds": 8.218
+    },
+    {
+      "text": "Water freezes at 0 degrees Celsius at standard atmospheric pressure.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "https://en.wikipedia.org/wiki/Freezing",
+      "actual": "supported",
+      "reason": "The passage supports the claim that water freezes at 0 degrees Celsius at sea-level pressure.",
+      "error": null,
+      "elapsed_seconds": 45.39
+    },
+    {
+      "text": "Bengaluru is the capital of the Indian state of Tamil Nadu.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "https://en.wikipedia.org/wiki/Bengaluru",
+      "actual": "contradicted",
+      "reason": "The passage explicitly states that Chennai, not Bengaluru, is the capital of Tamil Nadu.",
+      "error": null,
+      "elapsed_seconds": 55.625
+    },
+    {
+      "text": "The Eiffel Tower is located in London, United Kingdom.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "https://en.wikipedia.org/wiki/Eiffel_Tower",
+      "actual": "contradicted",
+      "reason": "The passage confirms the Eiffel Tower is located in Paris, France, not London, United Kingdom.",
+      "error": null,
+      "elapsed_seconds": 18.594
+    },
+    {
+      "text": "Python was created by Linus Torvalds.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "https://en.wikipedia.org/wiki/Python_(programming_language)",
+      "actual": "contradicted",
+      "reason": "The passage states that Guido van Rossum created Python, which contradicts the claim that Linus Torvalds created it.",
+      "error": null,
+      "elapsed_seconds": 9.282
+    },
+    {
+      "text": "Mount Everest is not located in the Himalayas.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "https://en.wikipedia.org/wiki/Mount_Everest",
+      "actual": "contradicted",
+      "reason": "The passage confirms that Mount Everest is located in the Himalaya mountain range.",
+      "error": null,
+      "elapsed_seconds": 50.5
+    },
+    {
+      "text": "Our office coffee machine was installed on a Tuesday.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 45.375
+    },
+    {
+      "text": "The third-floor printer in Building B ran out of cyan toner at 3:15 PM yesterday.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 34.515
+    },
+    {
+      "text": "My neighbor's golden retriever prefers peanut butter over cheese.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 16.484
+    },
+    {
+      "text": "Exactly 412 people will visit the local library next Thursday afternoon.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 11.829
+    }
+  ]
+}

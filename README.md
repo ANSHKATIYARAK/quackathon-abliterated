@@ -53,6 +53,7 @@ One paste can use several of these at once, and the page shows each call as it h
 
 - **A service is slow or down:** calls are retried with growing waits, and a `retry-after` answer is respected.
 - **Exa fails:** Tavily takes over, and the page says so.
+- **GitHub refuses:** its API limits shared addresses, so Receipts reads the public GitHub page instead.
 - **Every source fails:** the claim is marked "No proof" with the reason, never "Supported".
 - **The live connection drops:** the page keeps asking for the saved result until the check ends.
 - **Sources disagree:** official records beat web pages. If two equal sources disagree, we show the conflict and don't pick a side.
@@ -127,6 +128,31 @@ uv run python -m bench.baseline     # the same model with no sources, to compare
 ```
 
 The report counts "wrongly said supported" separately, because that is the worst mistake a fact checker can make.
+
+### Results
+
+31 December 2026, both with `gemini-3.1-flash-lite`:
+
+| 60 claims | Receipts | Same model, no sources |
+|---|---|---|
+| Correct | **56 (93%)** | 51 (85%) |
+| Wrongly said supported | **1 of 40** | 3 of 40 |
+| Errors | 0 | 0 |
+| Average time | 14 s | 7 s |
+
+What Receipts got wrong in that run:
+
+- **"Rejected twice before Nature accepted it" was marked supported.** Only the Nature part had been checked. We fixed this after the run: a claim that says more than one database field can show now goes to the web instead. That claim now comes back as "no proof". The table still shows the original run.
+- **The value of 1 euro in 1950, and of a "Wakandan credit".** It said "contradicted", because neither currency existed. Our label was "no proof".
+- **lodash 4.17.15 has no known security problems.** The web search was down, so it said "no proof" instead of "contradicted".
+
+Things to know about these numbers:
+
+- We fixed bugs that we found with these same 60 claims, so expect a lower score on new ones.
+- Scores move by a few claims between runs, because the model and the web change. The run before this one, on slightly older code, got 53 with none wrongly supported.
+- Many of the claims are well known, which helps the plain model. It gives no proof for its answers. Receipts gives a quote and a link.
+
+Full reports: [results](bench/results.md), [plain model](bench/baseline_results.md), [comparison](bench/comparison.md).
 
 ## Limits
 
