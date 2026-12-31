@@ -1,0 +1,71 @@
+{
+ "request": {
+  "route_id": "wikipedia:get:/page/summary/{title}",
+  "path_params": {
+   "title": "Bengaluru"
+  }
+ },
+ "response": {
+  "route_id": "wikipedia:get:/page/summary/{title}",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/Summary/1.5.0\""
+  },
+  "body": {
+   "type": "standard",
+   "title": "Bengaluru",
+   "displaytitle": "<span lang=\"en\" dir=\"ltr\"><span class=\"mw-page-title-main\">Bengaluru</span></span>",
+   "namespace": {
+    "id": 0,
+    "text": ""
+   },
+   "wikibase_item": "Q1355",
+   "titles": {
+    "canonical": "Bengaluru",
+    "normalized": "Bengaluru",
+    "display": "<span lang=\"en\" dir=\"ltr\"><span class=\"mw-page-title-main\">Bengaluru</span></span>"
+   },
+   "pageid": 44275267,
+   "thumbnail": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/UB_City_towers%2C_Bangalore_%282025%29.jpg/330px-UB_City_towers%2C_Bangalore_%282025%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 330,
+    "height": 248
+   },
+   "originalimage": {
+    "source": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/UB_City_towers%2C_Bangalore_%282025%29.jpg/3840px-UB_City_towers%2C_Bangalore_%282025%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+    "width": 4080,
+    "height": 3072
+   },
+   "lang": "en",
+   "dir": "ltr",
+   "revision": "1393790223",
+   "tid": "94698885-0335-11f2-ae1e-17e4121a49d1",
+   "timestamp": "2026-12-29T03:11:46Z",
+   "description": "Capital of Karnataka, India",
+   "description_source": "local",
+   "coordinates": {
+    "lat": 12.97888889,
+    "lon": 77.59166667
+   },
+   "content_urls": {
+    "desktop": {
+     "page": "https://en.wikipedia.org/wiki/Bengaluru",
+     "revisions": "https://en.wikipedia.org/wiki/Bengaluru?action=history",
+     "edit": "https://en.wikipedia.org/wiki/Bengaluru?action=edit",
+     "talk": "https://en.wikipedia.org/wiki/Talk:Bengaluru"
+    },
+    "mobile": {
+     "page": "https://en.wikipedia.org/wiki/Bengaluru",
+     "revisions": "https://en.wikipedia.org/wiki/Special:History/Bengaluru",
+     "edit": "https://en.wikipedia.org/wiki/Bengaluru?action=edit",
+     "talk": "https://en.wikipedia.org/wiki/Talk:Bengaluru"
+    }
+   },
+   "extract": "Bengaluru, also known as Bangalore, is the capital and largest city of the southern Indian state of Karnataka. As per the 2011 census, the city had a population of 8.4 million, making it the third most populous city in India and the most populous in South India. The Bengaluru metropolitan area had a population of around 8.5 million, making it the fifth most populous urban agglomeration in the country. It is located towards the southern end of the Deccan Plateau, at an altitude of 900 m (3,000 ft) above sea level. The city is known as India's \"Garden City\", due to its parks and greenery.",
+   "extract_html": "<p><b>Bengaluru</b>, also known as <b>Bangalore</b>, is the capital and largest city of the southern Indian state of Karnataka. As per the 2011 census, the city had a population of 8.4 million, making it the third most populous city in India and the most populous in South India. The Bengaluru metropolitan area had a population of around 8.5 million, making it the fifth most populous urban agglomeration in the country. It is located towards the southern end of the Deccan Plateau, at an altitude of 900 m (3,000 ft) above sea level. The city is known as India's \"Garden City\", due to its parks and greenery.</p>"
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 14
+ }
+}

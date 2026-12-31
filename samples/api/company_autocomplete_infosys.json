@@ -1,0 +1,72 @@
+{
+ "request": {
+  "route_id": "companyenrich:get:/v2/companies/autocomplete",
+  "query": {
+   "query": "Infosys"
+  }
+ },
+ "response": {
+  "route_id": "companyenrich:get:/v2/companies/autocomplete",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "companies": [
+    {
+     "domain": "infosys.com",
+     "logo_url": null,
+     "name": "Infosys"
+    },
+    {
+     "domain": "infosystemsinc.com",
+     "logo_url": null,
+     "name": "InfoSystems"
+    },
+    {
+     "domain": "infosysta.com",
+     "logo_url": null,
+     "name": "Infosysta"
+    },
+    {
+     "domain": "infosyscompaz.com",
+     "logo_url": null,
+     "name": "Infosys Compaz"
+    },
+    {
+     "domain": "infosystems.ru",
+     "logo_url": null,
+     "name": "Academy of Information Systems"
+    },
+    {
+     "domain": "infosystema.com",
+     "logo_url": null,
+     "name": "Infosystema"
+    },
+    {
+     "domain": "infosysbpm.com",
+     "logo_url": null,
+     "name": "Infosys BPM"
+    },
+    {
+     "domain": "infosysintl.com",
+     "logo_url": null,
+     "name": "InfoSystems Itl"
+    },
+    {
+     "domain": "infosystems.com.lb",
+     "logo_url": null,
+     "name": "Information Systems"
+    },
+    {
+     "domain": "infosysmysore.in",
+     "logo_url": null,
+     "name": "Infosys Mysore"
+    }
+   ]
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 1008
+ }
+}

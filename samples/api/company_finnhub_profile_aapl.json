@@ -1,0 +1,34 @@
+{
+ "request": {
+  "route_id": "finnhub:get:/stock/profile2",
+  "query": {
+   "symbol": "AAPL"
+  }
+ },
+ "response": {
+  "route_id": "finnhub:get:/stock/profile2",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "country": "US",
+   "currency": "USD",
+   "estimate_currency": "USD",
+   "exchange": "NASDAQ NMS - GLOBAL MARKET",
+   "floating_shares": 14285.98,
+   "industry": "Technology",
+   "ipo_date": "1980-12-12",
+   "logo_url": "https://static2.finnhub.io/file/publicdatany/finnhubimage/stock_logo/AAPL.png",
+   "market_capitalization": 4990351.086693,
+   "name": "Apple Inc.",
+   "phone": "14089961010",
+   "shares_outstanding": 14532.18,
+   "ticker": "AAPL",
+   "website_url": "https://www.apple.com/"
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 771
+ }
+}

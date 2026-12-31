@@ -1,0 +1,22 @@
+{
+ "request": {
+  "route_id": "openalex:get:/works/{id}",
+  "path_params": {
+   "id": "https://doi.org/10.9999/does.not.exist.12345"
+  }
+ },
+ "response": {
+  "route_id": "openalex:get:/works/{id}",
+  "status": 404,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "error": "Not Found",
+   "message": "Work https://doi.org/10.9999/does.not.exist.12345 not found"
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 685
+ }
+}

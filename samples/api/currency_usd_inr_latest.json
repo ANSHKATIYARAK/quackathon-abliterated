@@ -1,0 +1,25 @@
+{
+ "request": {
+  "route_id": "frankfurter:get:/rate/{base}/{quote}",
+  "path_params": {
+   "base": "USD",
+   "quote": "INR"
+  }
+ },
+ "response": {
+  "route_id": "frankfurter:get:/rate/{base}/{quote}",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "date": "2026-12-31",
+   "base": "USD",
+   "quote": "INR",
+   "rate": 93.55
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 83
+ }
+}

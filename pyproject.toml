@@ -1,0 +1,23 @@
+[project]
+name = "receipts"
+version = "0.1.0"
+description = "Checks every claim in an AI answer against live sources and shows the proof"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.32", "pydantic>=2.9", "httpx>=0.27", "mcp>=1.10"]
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/receipts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+line-length = 100

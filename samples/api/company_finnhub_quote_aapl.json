@@ -1,0 +1,29 @@
+{
+ "request": {
+  "route_id": "finnhub:get:/quote",
+  "query": {
+   "symbol": "AAPL"
+  }
+ },
+ "response": {
+  "route_id": "finnhub:get:/quote",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "change": -3.42,
+   "current_price": 339.98,
+   "high_price": 343.18,
+   "low_price": 338.12,
+   "open_price": 342.28,
+   "percent_change": -0.9959,
+   "previous_close": 343.4,
+   "symbol": "AAPL",
+   "timestamp": 1798664400
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 815
+ }
+}

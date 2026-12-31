@@ -1,0 +1,23 @@
+{
+ "request": {
+  "route_id": "osv:post:/v1/query",
+  "body": {
+   "package": {
+    "name": "left-pad",
+    "ecosystem": "npm"
+   },
+   "version": "1.3.0"
+  }
+ },
+ "response": {
+  "route_id": "osv:post:/v1/query",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {},
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 362
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "request": {
+  "route_id": "firecrawl:post:/scrape",
+  "body": {
+   "url": "https://example.com"
+  }
+ },
+ "response": {
+  "route_id": "firecrawl:post:/scrape",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "data": {
+    "markdown": "This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.\n\nهذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.\n\n该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。\n\nL’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable. Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter.\n\nДанный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга.\n\nEste dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos.\n\n [Learn more](https://iana.org/help/example-domains)",
+    "metadata": {
+     "cacheState": "hit",
+     "cachedAt": "2026-12-31T07:33:34.393Z",
+     "concurrencyLimited": false,
+     "contentType": "text/html; charset=utf-8",
+     "favicon": "data:,",
+     "language": "en",
+     "markdownSource": "html-conversion",
+     "proxyUsed": "basic",
+     "scrapeId": "01a2cb04-f6b8-76f0-b997-401c861ef62d",
+     "sourceURL": "https://example.com",
+     "statusCode": 200,
+     "title": "Example Domain",
+     "url": "https://example.com/",
+     "viewport": "width=device-width,initial-scale=1"
+    }
+   },
+   "success": true
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 812
+ }
+}

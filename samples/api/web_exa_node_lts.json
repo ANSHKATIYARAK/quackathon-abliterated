@@ -1,0 +1,77 @@
+{
+ "request": {
+  "route_id": "exa:post:/search",
+  "body": {
+   "query": "current Node.js LTS version"
+  }
+ },
+ "response": {
+  "route_id": "exa:post:/search",
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "requestId": "897710ebde488782d176d3f6e0a8c983",
+   "resolvedSearchType": "",
+   "results": [
+    {
+     "id": "https://nodejs.org/en/download",
+     "title": "Node.js — Download Node.js®",
+     "url": "https://nodejs.org/en/download"
+    },
+    {
+     "id": "https://nodejs.org/en/about/previous-releases",
+     "title": "Node.js — Node.js Releases",
+     "url": "https://nodejs.org/en/about/previous-releases"
+    },
+    {
+     "id": "https://nodejs.org/download/release/latest/",
+     "title": "Index of /download/release/latest/",
+     "url": "https://nodejs.org/download/release/latest/"
+    },
+    {
+     "author": "OpenJS Foundation",
+     "id": "https://push.chocolatey.org/packages/nodejs-lts",
+     "title": "Chocolatey Software | Node.js LTS (Install) 26.15.0",
+     "url": "https://push.chocolatey.org/packages/nodejs-lts"
+    },
+    {
+     "id": "https://endoflife.date/nodejs",
+     "publishedDate": "2026-12-20T00:23:56.000Z",
+     "title": "Node.js | endoflife.date",
+     "url": "https://endoflife.date/nodejs"
+    },
+    {
+     "id": "https://currentnodelts.com/",
+     "title": "Node.js v26 (Lithium) is the current LTS",
+     "url": "https://currentnodelts.com/"
+    },
+    {
+     "id": "https://github.com/nodejs/release?tab=readme-ov-file",
+     "title": "nodejs/Release",
+     "url": "https://github.com/nodejs/release?tab=readme-ov-file"
+    },
+    {
+     "id": "https://thestacksentinel.com/nodejs/releases/",
+     "title": "Latest Node.js Version: 26.15.1 LTS and All Release Dates",
+     "url": "https://thestacksentinel.com/nodejs/releases/"
+    },
+    {
+     "id": "https://eolcanary.com/explore/nodejs",
+     "title": "Node.js End of Life Dates — Version Support Timeline | EOLCanary",
+     "url": "https://eolcanary.com/explore/nodejs"
+    },
+    {
+     "id": "https://www.bluegridsystems.org/version-check/nodejs/",
+     "title": "Latest version of nodejs · BlueGrid Systems",
+     "url": "https://www.bluegridsystems.org/version-check/nodejs/"
+    }
+   ],
+   "searchTime": 211.1
+  },
+  "body_truncated": false,
+  "validation_warnings": [],
+  "latency_ms": 1025
+ }
+}

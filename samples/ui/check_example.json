@@ -1,0 +1,167 @@
+{
+  "id": "example",
+  "text": "On 2 January 2020, 1 US dollar was worth about 71.34 Indian rupees. lodash 4.17.15 has no known security problems. The review paper \"Deep learning\" came out in 2015. Our office coffee machine was installed on a Tuesday.",
+  "status": "done",
+  "claims": [
+    {
+      "id": "c1",
+      "text": "On 2 January 2020, 1 US dollar was worth about 71.34 Indian rupees.",
+      "start": 0,
+      "end": 67,
+      "kind": "currency",
+      "facts": {
+        "base": "USD",
+        "quote": "INR",
+        "date": "2020-01-02",
+        "field": "rate",
+        "value": "71.34"
+      }
+    },
+    {
+      "id": "c2",
+      "text": "lodash 4.17.15 has no known security problems.",
+      "start": 68,
+      "end": 114,
+      "kind": "package",
+      "facts": {
+        "name": "lodash",
+        "ecosystem": "npm",
+        "version": "4.17.15",
+        "field": "vulnerable",
+        "value": "false"
+      }
+    },
+    {
+      "id": "c3",
+      "text": "The review paper \"Deep learning\" came out in 2015.",
+      "start": 115,
+      "end": 165,
+      "kind": "paper",
+      "facts": {
+        "title": "Deep learning",
+        "doi": "10.1038/nature14539",
+        "field": "year",
+        "value": "2015"
+      }
+    },
+    {
+      "id": "c4",
+      "text": "Our office coffee machine was installed on a Tuesday.",
+      "start": 166,
+      "end": 219,
+      "kind": "general",
+      "facts": {
+        "query": "office coffee machine installed on a Tuesday"
+      }
+    }
+  ],
+  "verdicts": [
+    {
+      "claim_id": "c1",
+      "label": "supported",
+      "reason": "The rate that day was 71.342, which rounds to 71.34.",
+      "conflict": false,
+      "evidence": [
+        {
+          "source": "Frankfurter",
+          "url": "https://frankfurter.dev",
+          "quote": "rate: 71.342",
+          "stance": "supports",
+          "why": "71.342 rounds to 71.34.",
+          "source_date": "2020-01-02",
+          "warnings": []
+        }
+      ],
+      "calls": [
+        {
+          "route_id": "frankfurter:get:/rates",
+          "ok": true,
+          "status": 200,
+          "attempts": 1,
+          "latency_ms": 900,
+          "fallback_for": null
+        }
+      ]
+    },
+    {
+      "claim_id": "c2",
+      "label": "contradicted",
+      "reason": "OSV lists 5 known problems for this version.",
+      "conflict": false,
+      "evidence": [
+        {
+          "source": "OSV",
+          "url": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+          "quote": "Regular Expression Denial of Service (ReDoS) in lodash",
+          "stance": "contradicts",
+          "why": "This problem affects version 4.17.15.",
+          "source_date": null,
+          "warnings": []
+        }
+      ],
+      "calls": [
+        {
+          "route_id": "osv:post:/v1/query",
+          "ok": true,
+          "status": 200,
+          "attempts": 1,
+          "latency_ms": 900,
+          "fallback_for": null
+        }
+      ]
+    },
+    {
+      "claim_id": "c3",
+      "label": "supported",
+      "reason": "OpenAlex gives 2015 as the year.",
+      "conflict": false,
+      "evidence": [
+        {
+          "source": "OpenAlex",
+          "url": "https://doi.org/10.1038/nature14539",
+          "quote": "publication_year: 2015",
+          "stance": "supports",
+          "why": "The year matches.",
+          "source_date": "2015-05-27",
+          "warnings": []
+        }
+      ],
+      "calls": [
+        {
+          "route_id": "openalex:get:/works/{id}",
+          "ok": true,
+          "status": 200,
+          "attempts": 2,
+          "latency_ms": 1600,
+          "fallback_for": null
+        }
+      ]
+    },
+    {
+      "claim_id": "c4",
+      "label": "no_proof",
+      "reason": "No source we checked says anything about this.",
+      "conflict": false,
+      "evidence": [],
+      "calls": [
+        {
+          "route_id": "exa:post:/search",
+          "ok": false,
+          "status": 503,
+          "attempts": 3,
+          "latency_ms": 4100,
+          "fallback_for": null
+        },
+        {
+          "route_id": "tavily:post:/search",
+          "ok": true,
+          "status": 200,
+          "attempts": 1,
+          "latency_ms": 1200,
+          "fallback_for": "exa:post:/search"
+        }
+      ]
+    }
+  ],
+  "error": null
+}
