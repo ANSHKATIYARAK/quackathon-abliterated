@@ -398,3 +398,16 @@ def test_github_page_request_leaves_out_the_big_parts() -> None:
     claim = Claim(id="c1", text="x", start=0, end=1, kind="package", facts=facts)
     [call] = package.backup(claim, [CallResult(call=package.plan(claim)[0], ok=False, status=403)])
     assert {"table", "article"} <= set(call.body["excludeTags"])
+
+
+@pytest.mark.parametrize("marked", [True, False])
+def test_a_denied_value_is_only_compared_when_the_engine_knows_it_is_denied(marked: bool) -> None:
+    text = 'The paper "Deep learning" was not published in 2015.'
+    facts = {"doi": DOI, "field": "year", "value": "2015"} | ({"negated": "true"} if marked else {})
+    work = {"id": "https://openalex.org/W1", "title": "Deep learning", "publication_year": 2015}
+    # The engine turns "supports" into "contradicts" for claims marked as negated.
+    assert check("paper", facts, work, text=text).stance == ("supports" if marked else "unclear")
+    claim = Claim(id="c1", text="Apple is not in France", start=0, end=1, kind="company", facts={})
+    assert company._is_negated(claim) is True
+    claim.facts["negated"] = "true"
+    assert company._is_negated(claim) is False

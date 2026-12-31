@@ -31,6 +31,14 @@ _ECOSYSTEM_MAP: dict[str, str] = {
 }
 
 _GITHUB_URL_RE = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/", re.IGNORECASE)
+_ABSOLUTE_SAFETY_RE = re.compile(
+    r"\b(?:zero[- ]?day|0[- ]?day|undiscovered|guaranteed|100%\s*(?:free|safe)|completely\s+safe|bug[- ]?free|unhackable)\b",
+    re.IGNORECASE,
+)
+_NEGATION_RE = re.compile(
+    r"\b(?:not|never|no\s+longer|doesn'?t|does\s+not|isn'?t|is\s+not|wasn'?t|was\s+not|missing|deleted|non[- ]?existent)\b",
+    re.IGNORECASE,
+)
 
 
 def _parse_bool(value: str) -> bool | None:
@@ -301,6 +309,13 @@ def _read_osv(
             )
         ]
 
+    if claimed_vuln is False and _ABSOLUTE_SAFETY_RE.search(claim.text):
+        return _unclear(
+            OSV_SOURCE,
+            "OSV only tracks known vulnerabilities and cannot guarantee a package is free of undiscovered bugs.",
+            OSV_URL,
+            quote="{}",
+        )
     if claimed_vuln is False and not _is_published(registry):
         return _unclear(
             OSV_SOURCE,
@@ -358,6 +373,17 @@ def _read_github(claim: Claim, result: CallResult, field: str) -> list[Evidence]
         )
         if field == "exists":
             claimed_exists = _parse_bool(value) if value else True
+            text_no_repo = claim.text
+            if owner and repo:
+                text_no_repo = re.sub(
+                    re.escape(f"{owner}/{repo}"), "", text_no_repo, flags=re.IGNORECASE
+                )
+            if (
+                claimed_exists is False
+                and re.search(r"\bexists?\b", text_no_repo, re.IGNORECASE)
+                and not _NEGATION_RE.search(text_no_repo)
+            ):
+                claimed_exists = True
             if claimed_exists is True:
                 return [
                     Evidence(

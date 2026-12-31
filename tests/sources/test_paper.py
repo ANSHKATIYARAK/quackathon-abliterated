@@ -190,3 +190,21 @@ def test_read_429_missing_facts_and_empty_return_unclear() -> None:
     for empty_body in ({}, {"results": []}, None, "bad"):
         ev = paper.read(claim, [CallResult(call=call, ok=True, status=200, body=empty_body)])
         assert ev[0].stance == "unclear"
+
+
+def test_read_negated_author_claim_is_unclear() -> None:
+    _, result = _load_sample("paper_openalex_attention.json")
+    claim = Claim(
+        id="c1",
+        text='The paper "Attention Is All You Need" was not written by Ashish Vaswani.',
+        start=0,
+        end=71,
+        kind="paper",
+        facts={
+            "title": "Attention Is All You Need",
+            "author": "Ashish Vaswani",
+            "field": "author",
+            "value": "Ashish Vaswani",
+        },
+    )
+    assert paper.read(claim, [result])[0].stance == "unclear"
