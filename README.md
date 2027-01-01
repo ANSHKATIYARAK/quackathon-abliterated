@@ -91,7 +91,7 @@ docker run --env-file .env -p 8000:8000 receipts
 
 ## Use it from an AI agent
 
-Receipts is also an MCP server with one tool, `check_claims`, so an agent can check its own answer before sending it:
+Receipts is also an MCP server with one tool, `check_claims`, so an agent can check its own answer before sending it. It takes `text`, or the `url` of a public page:
 
 ```json
 {
@@ -149,6 +149,7 @@ What Receipts got wrong in the run of 60:
 
 Things to know about these numbers:
 
+- Later still, we fixed a bug that threw away correct answers from APIs found with Produck's `search`. The full sets were not rerun after that either.
 - After these runs we told the model that missing information is not a contradiction, and gave the web search more time during an outage. We rechecked 13 claims and 12 were right, including the printer. The "guaranteed" one is still wrong. We did not rerun the full sets.
 - Scores move by a few claims between runs, because the model and the web change. Earlier full runs got 53 and 56.
 - Many of the claims are well known, which helps the plain model. It gives no proof for its answers. Receipts gives a quote and a link.

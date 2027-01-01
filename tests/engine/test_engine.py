@@ -12,8 +12,16 @@ from receipts.contracts import Call, CallResult, CallSummary, CheckResult, Claim
 from receipts.engine import checker as checker_module
 from receipts.engine import split as split_module
 from receipts.engine.checker import Checker
-from receipts.engine.discover import Choice, Need, discover
-from receipts.engine.judge import Finding, Findings, combine, find_quote, is_about, keep_real_quotes
+from receipts.engine.discover import Choice, Need, discover, is_flat, public_url
+from receipts.engine.judge import (
+    Finding,
+    Findings,
+    combine,
+    find_fields,
+    find_quote,
+    is_about,
+    keep_real_quotes,
+)
 from receipts.engine.llm import LLM, LLMError
 from receipts.engine.safety import clean, clean_page, gives_orders
 from receipts.engine.settings import load
@@ -592,3 +600,40 @@ def test_a_flipped_or_unclear_field_is_still_left_to_the_web():
 def test_a_claim_that_says_more_than_one_field_goes_to_the_web(text, kind):
     facts = {"title": text.split('"')[1], "field": "venue", "value": "Nature"}
     assert tidy_facts(RawClaim(text=text, kind="paper", facts=facts))[0] == kind
+
+
+RECORD = '{"by": "dhouston", "id": 8863, "kids": [1, 2], "title": "My YC app: Dropbox"}'
+
+
+@pytest.mark.parametrize(
+    ("quote", "found"),
+    [
+        ('{"by": "dhouston", ... "id": 8863, ...}', '"by": "dhouston" \u2026 "id": 8863'),
+        ('"id": 8863', '"id": 8863'),
+        ('{"by": "pg", ... "id": 8863}', None),
+        ('"id": 886 ... "by": "dhouston"', None),
+        ("dhouston ... 8863", None),
+        ("...", None),
+    ],
+)
+def test_every_quoted_field_of_a_record_must_be_real(quote, found):
+    """Seen for real on Jan 1: the Hacker News answer was dropped because of the dots."""
+    assert find_fields(quote, RECORD) == found
+
+
+def test_dots_are_only_allowed_in_a_single_record():
+    finding = Finding(passage=1, stance="supports", quote='"by": "dhouston" ... "id": 8863', why="")
+    page = Passage("hackernews", "https://x", RECORD)
+    assert keep_real_quotes([finding], [page]) == []
+    page.record = True
+    assert len(keep_real_quotes([finding], [page])) == 1
+    assert is_flat(json.loads(RECORD))
+    assert not is_flat({"items": [{"id": 1}]}) and not is_flat({"a": {"b": 1}}) and not is_flat([])
+
+
+def test_proof_links_to_the_exact_public_record():
+    route = {"urlTemplate": "https://a.b/v0/item/{id}.json", "auth_status": "public"}
+    assert public_url(route, {"id": "8863"}) == "https://a.b/v0/item/8863.json"
+    assert public_url(route, {"id": "../x?y"}) == "https://a.b/v0/item/..%2Fx%3Fy.json"
+    assert public_url(route, {}) == "https://a.b"
+    assert public_url(route | {"auth_status": "instant"}, {"id": "1"}) == "https://a.b"

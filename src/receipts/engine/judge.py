@@ -63,6 +63,8 @@ def keep_real_quotes(
             continue
         passage = passages[finding.passage - 1]
         quote = find_quote(finding.quote, passage.text)
+        if quote is None and passage.record:
+            quote = find_fields(finding.quote, passage.text)
         if quote is None:
             continue
         if finding.stance == "contradicts" and not is_about(claim, passage):
@@ -100,6 +102,16 @@ def find_quote(quote: str, text: str) -> str | None:
     pattern = re.sub(r"[\"\u201c\u201d]", '["\u201c\u201d]', pattern)
     match = re.search(pattern, text)
     return match.group(0) if match else None
+
+
+def find_fields(quote: str, record: str) -> str | None:
+    """A model may quote two fields of one record as `"id": 1 ... "by": "x"`. Each must be real."""
+    fields = [part.strip(" {},\n") for part in re.split(r"\.{3}|\u2026", quote)]
+    fields = [field for field in fields if field]
+    real = [re.search(rf"(?<!\w){re.escape(f)}(?!\w)", record) for f in fields]
+    if not fields or not all(real) or not all('": ' in field for field in fields):
+        return None
+    return " \u2026 ".join(match.group(0) for match in real)
 
 
 def combine(official: list[Evidence], web: list[Evidence]) -> tuple[Label, str, bool]:

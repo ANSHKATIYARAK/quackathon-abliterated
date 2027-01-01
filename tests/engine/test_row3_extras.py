@@ -213,3 +213,13 @@ def test_mcp_server_run_check_and_tool_registered() -> None:
     assert result["verdicts"][0]["label"] == "supported"
     assert checker.runs[0]["disable_exa"] is True
     assert callable(check_claims)
+
+
+def test_mcp_server_checks_public_links_only() -> None:
+    checker = _StubChecker()
+    good = asyncio.run(run_check(url="https://example.com/post", checker=checker))  # type: ignore[arg-type]
+    assert good["status"] == "done" and checker.runs[0]["url"] == "https://example.com/post"
+    for link in ("http://127.0.0.1/", "http://169.254.169.254/latest", "file:///etc/passwd"):
+        bad = asyncio.run(run_check(url=link, checker=checker))  # type: ignore[arg-type]
+        assert bad["status"] == "failed" and "can't be checked" in bad["error"]
+    assert len(checker.runs) == 1

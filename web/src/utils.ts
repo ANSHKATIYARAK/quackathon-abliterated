@@ -32,6 +32,11 @@ export const EXAMPLE_PRESETS: ExamplePreset[] = [
     label: "Company & currency",
     text: "Infosys Limited is legally registered in the United Kingdom. Apple Inc. (AAPL) trades on NASDAQ and has a market capitalization of about $5 billion. On 2 January 2020, 1 US dollar was worth 71.35 Indian rupees.",
   },
+  {
+    id: "discovery",
+    label: "Finds a new API",
+    text: 'Hacker News item 8863 is titled "My YC app: Dropbox - Throw away your USB drive". Hacker News item 8863 was posted by the user pg.',
+  },
 ];
 
 const SERVICE_NAMES: Record<string, string> = {
@@ -46,6 +51,7 @@ const SERVICE_NAMES: Record<string, string> = {
   tavily: "Tavily",
   firecrawl: "Firecrawl",
   wikipedia: "Wikipedia",
+  hackernews: "Hacker News",
 };
 
 export function serviceName(routeId: string): string {

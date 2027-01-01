@@ -1,6 +1,8 @@
 """Use Produck's search to find an API for a claim none of our own sources cover."""
 
 import json
+import re
+from urllib.parse import quote
 
 from pydantic import BaseModel, Field
 
@@ -71,7 +73,16 @@ async def discover(claim: Claim, produck: Produck, llm: LLM, call: Caller) -> li
         return []
     service = choice.route_id.split(":", 1)[0]
     text = json.dumps(result.body, ensure_ascii=False)[:MAX_BODY]
-    return [Passage(source=service, url=public_url(routes[choice.route_id]), text=text)]
+    url = public_url(routes[choice.route_id], choice.path_params)
+    return [Passage(source=service, url=url, text=text, record=is_flat(result.body))]
+
+
+def is_flat(body: object) -> bool:
+    """One record with simple values. With nested ones, fields could come from different things."""
+    if not isinstance(body, dict):
+        return False
+    inner = [x for v in body.values() for x in (v if isinstance(v, list) else [v])]
+    return not any(isinstance(x, dict | list) for x in inner)
 
 
 def usable(route: dict) -> bool:
@@ -79,6 +90,11 @@ def usable(route: dict) -> bool:
     return route.get("method") == "GET" and route.get("auth_status") in {"public", "instant"}
 
 
-def public_url(route: dict) -> str:
+def public_url(route: dict, params: dict[str, str] | None = None) -> str:
+    """The exact address if anyone can open it, otherwise just the service's site."""
     url = str(route.get("urlTemplate") or "")
+    if route.get("auth_status") == "public" and url.startswith("https://") and params:
+        full = re.sub(r"\{(\w+)\}", lambda m: quote(params.get(m[1], m[0]), safe="{}"), url)
+        if "{" not in full and "?" not in full:
+            return full
     return "/".join(url.split("/")[:3]) if url.startswith("https://") else "https://produck.dev"

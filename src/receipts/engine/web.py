@@ -27,6 +27,7 @@ class Passage:
     text: str
     date: str | None = None
     warning: str | None = None
+    record: bool = False  # one flat record from an API, so its fields belong together
 
 
 @dataclass

@@ -11,6 +11,7 @@ from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 
+from receipts.api import is_public_link
 from receipts.contracts import CheckResult, Event
 from receipts.engine import settings
 from receipts.engine.checker import Checker
@@ -26,14 +27,23 @@ async def _noop_emit(_: Event) -> None:
 
 
 async def run_check(
-    text: str,
+    text: str = "",
     *,
+    url: str | None = None,
     disable_exa: bool = False,
     checker: Checker | None = None,
 ) -> dict[str, Any]:
-    """Check factual claims in `text` and return a CheckResult dictionary."""
-    cleaned = clean(text).strip()[:10_000]
-    if not cleaned:
+    """Check the claims in `text`, or on the page at `url`, and return a CheckResult dictionary."""
+    url = (url or "").strip() or None
+    cleaned = "" if url else clean(text).strip()[:10_000]
+    if url and not is_public_link(url):
+        return CheckResult(
+            id="bad-link",
+            text="",
+            status="failed",
+            error="That link can't be checked. Use a public http or https page.",
+        ).model_dump()
+    if not url and not cleaned:
         return CheckResult(
             id="empty",
             text="",
@@ -60,7 +70,7 @@ async def run_check(
 
     result = CheckResult(id=secrets.token_urlsafe(9), text=cleaned, status="running")
     try:
-        await checker.run(result, _noop_emit, disable_exa=disable_exa)
+        await checker.run(result, _noop_emit, url=url, disable_exa=disable_exa)
     finally:
         if owns_clients:
             if produck is not None:
@@ -71,9 +81,13 @@ async def run_check(
 
 
 @mcp.tool()
-async def check_claims(text: str, disable_exa: bool = False) -> dict[str, Any]:
-    """Split an AI answer into factual claims, verify them via Produck MCP, and return verbatim proof."""
-    return await run_check(text, disable_exa=disable_exa)
+async def check_claims(
+    text: str = "", url: str | None = None, disable_exa: bool = False
+) -> dict[str, Any]:
+    """Split an AI answer into factual claims, verify them via Produck MCP, and return verbatim proof.
+
+    Give the answer as `text`, or give the `url` of a public page to check instead."""
+    return await run_check(text, url=url, disable_exa=disable_exa)
 
 
 def main() -> None:
