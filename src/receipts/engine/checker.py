@@ -27,6 +27,10 @@ from receipts.engine.web import Page, best_passages, plain_links, read_page, sea
 
 log = logging.getLogger("receipts")
 CLAIM_SECONDS = 75
+# Produck has short outages. If a source can't be reached, wait this long and ask again.
+RETRY_PAUSES = (5.0, 12.0)
+# Looking for an extra data service is a bonus, so it must leave time for the web search.
+DISCOVER_SECONDS = 20
 MAX_TEXT = 10_000
 Emit = Callable[[Event], Awaitable[None]]
 
@@ -121,6 +125,7 @@ class ClaimWork:
         self.calls: list[CallSummary] = []
         self.official: list[Evidence] = []
         self.web: list[Evidence] = []
+        self.web_done = False
 
     async def call(self, call: Call, fallback_for: str | None = None) -> CallResult:
         result = await self.produck.call(call)
@@ -138,14 +143,28 @@ class ClaimWork:
         return result
 
     async def run(self) -> Verdict:
+        for pause in (*RETRY_PAUSES, None):
+            if await self._look() or pause is None:
+                break
+            await asyncio.sleep(pause)
+        return self.verdict()
+
+    async def _look(self) -> bool:
+        """Ask every source once. False if some could not be reached, so it's worth asking again."""
+        before = len(self.calls)
         self.official = await self._ask_official_source()
-        if not settled(self.official):
+        official_done = not was_down(self.calls[before:])
+        if settled(self.official):
+            return True
+        if not self.web_done:
+            before = len(self.calls)
+            self.web = []
             if self.claim.kind == "general":
-                found = await discover(self.claim, self.produck, self.llm, self.call)
-                self.web += await judge_passages(self.claim, found, self.llm)
+                self.web += await self._ask_another_service()
             if not settled(self.web):
                 self.web += await self._ask_the_web()
-        return self.verdict()
+            self.web_done = not was_down(self.calls[before:])
+        return settled(self.web) or (official_done and self.web_done)
 
     async def _ask_official_source(self) -> list[Evidence]:
         source = load_source(self.claim.kind)
@@ -166,6 +185,14 @@ class ClaimWork:
             log.exception("The %s source failed", self.claim.kind)
             return []
 
+    async def _ask_another_service(self) -> list[Evidence]:
+        try:
+            async with asyncio.timeout(DISCOVER_SECONDS):
+                found = await discover(self.claim, self.produck, self.llm, self.call)
+        except TimeoutError:
+            return []
+        return await judge_passages(self.claim, found, self.llm)
+
     async def _ask_the_web(self) -> list[Evidence]:
         query = self.claim.facts.get("query") or self.claim.text
         pages = await search(query, self.call, disable_exa=self.disable_exa)
@@ -183,10 +210,10 @@ class ClaimWork:
     def verdict(self, problem: str | None = None) -> Verdict:
         label, reason, conflict = combine(self.official, self.web)
         if label == "no_proof" and not conflict:
-            if problem:
-                reason = problem
-            elif self.calls and not any(c.ok or c.status == 404 for c in self.calls):
+            if not reached(self.calls):
                 reason = "We couldn't reach any source, so this wasn't checked."
+            elif problem:
+                reason = problem
         return Verdict(
             claim_id=self.claim.id,
             label=label,
@@ -201,6 +228,17 @@ def turn_around(evidence: list[Evidence]) -> list[Evidence]:
     """The claim denies the value that was checked, so a match proves the claim wrong."""
     other = {"supports": "contradicts", "contradicts": "supports", "unclear": "unclear"}
     return [e.model_copy(update={"stance": other[e.stance]}) for e in evidence]
+
+
+def reached(calls: list[CallSummary]) -> bool:
+    """Did at least one call get a real answer? "Not found" is an answer too."""
+    return not calls or any(c.ok or c.status == 404 for c in calls)
+
+
+def was_down(calls: list[CallSummary]) -> bool:
+    """Nothing answered and at least one source was out of order, rather than refusing us."""
+    busy = {None, 408, 425, 429}
+    return not reached(calls) and any(c.status in busy or c.status >= 500 for c in calls)
 
 
 def settled(evidence: list[Evidence]) -> bool:

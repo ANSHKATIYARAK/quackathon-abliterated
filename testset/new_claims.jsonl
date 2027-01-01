@@ -1,0 +1,32 @@
+{"text": "The GitHub repository pallets/flask is licensed under BSD-3-Clause.", "kind": "package", "label": "supported", "proof": ""}
+{"text": "Django 2.2.0 on PyPI has known security vulnerabilities.", "kind": "package", "label": "supported", "proof": ""}
+{"text": "The Rust repository rust-lang/rust has more than 50,000 stars on GitHub.", "kind": "package", "label": "supported", "proof": ""}
+{"text": "The GitHub repository django/django is licensed under GPL-3.0.", "kind": "package", "label": "contradicted", "proof": ""}
+{"text": "log4j-core 2.14.1 on Maven (org.apache.logging.log4j:log4j-core) is not vulnerable.", "kind": "package", "label": "contradicted", "proof": ""}
+{"text": "The maintainers of requests rewrote half of its code during a weekend in Lisbon.", "kind": "package", "label": "no_proof", "proof": ""}
+{"text": "The paper \"Deep Residual Learning for Image Recognition\" lists Kaiming He as an author.", "kind": "paper", "label": "supported", "proof": ""}
+{"text": "The paper \"Adam: A Method for Stochastic Optimization\" was written by Diederik Kingma and Jimmy Ba.", "kind": "paper", "label": "supported", "proof": ""}
+{"text": "The 1998 Lancet paper by Andrew Wakefield linking the MMR vaccine to autism was retracted.", "kind": "paper", "label": "supported", "proof": ""}
+{"text": "The paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" was written by Yann LeCun.", "kind": "paper", "label": "contradicted", "proof": ""}
+{"text": "The paper \"Generative Adversarial Nets\" was published in 2009.", "kind": "paper", "label": "contradicted", "proof": ""}
+{"text": "The authors of \"Deep Residual Learning for Image Recognition\" wrote the first draft on paper napkins.", "kind": "paper", "label": "no_proof", "proof": ""}
+{"text": "Microsoft is listed on the Nasdaq under the ticker MSFT.", "kind": "company", "label": "supported", "proof": ""}
+{"text": "NVIDIA is headquartered in the United States.", "kind": "company", "label": "supported", "proof": ""}
+{"text": "Netflix went public in 2002.", "kind": "company", "label": "supported", "proof": ""}
+{"text": "Toyota Motor Corporation is a German company.", "kind": "company", "label": "contradicted", "proof": ""}
+{"text": "Amazon had its IPO in 2005.", "kind": "company", "label": "contradicted", "proof": ""}
+{"text": "Microsoft's board secretly voted last month to rename the company.", "kind": "company", "label": "no_proof", "proof": ""}
+{"text": "On 15 June 2021, 1 US dollar was worth about 110 Japanese yen.", "kind": "currency", "label": "supported", "proof": ""}
+{"text": "On 3 January 2022, 1 euro was worth about 1.13 US dollars.", "kind": "currency", "label": "supported", "proof": ""}
+{"text": "On 15 June 2021, 1 US dollar was worth 150 Japanese yen.", "kind": "currency", "label": "contradicted", "proof": ""}
+{"text": "On 1 March 2023, 1 British pound was worth 2.10 US dollars.", "kind": "currency", "label": "contradicted", "proof": ""}
+{"text": "A money changer in Goa sold euros at 97 rupees to a tourist last Tuesday.", "kind": "currency", "label": "no_proof", "proof": ""}
+{"text": "The Eiffel Tower was completed in 1889.", "kind": "general", "label": "supported", "proof": ""}
+{"text": "Python 3.0 was released in December 2008.", "kind": "general", "label": "supported", "proof": ""}
+{"text": "Mount Kilimanjaro is the highest mountain in Africa.", "kind": "general", "label": "supported", "proof": ""}
+{"text": "The Great Wall of China was built in the 20th century.", "kind": "general", "label": "contradicted", "proof": ""}
+{"text": "The chemical symbol for gold is Ag.", "kind": "general", "label": "contradicted", "proof": ""}
+{"text": "Canberra is not the capital of Australia.", "kind": "general", "label": "contradicted", "proof": ""}
+{"text": "My neighbour Rakesh repaired 14 bicycles in his garage last winter.", "kind": "general", "label": "no_proof", "proof": ""}
+{"text": "The night guard at the Eiffel Tower hums the same tune every Monday.", "kind": "general", "label": "no_proof", "proof": ""}
+{"text": "A bakery in Pune will sell exactly 312 croissants next Friday.", "kind": "general", "label": "no_proof", "proof": ""}

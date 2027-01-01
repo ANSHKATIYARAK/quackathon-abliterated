@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from receipts.api import create_app
-from receipts.contracts import Call, CallResult, CheckResult, Claim, Evidence
+from receipts.contracts import Call, CallResult, CallSummary, CheckResult, Claim, Evidence
 from receipts.engine import checker as checker_module
 from receipts.engine import split as split_module
 from receipts.engine.checker import Checker
@@ -21,6 +21,11 @@ from receipts.engine.split import RawClaim, RawClaims, place, says_yes, tidy_fac
 from receipts.engine.web import Page, Passage, best_passages
 
 API = Path(__file__).parents[2] / "samples" / "api"
+
+
+@pytest.fixture(autouse=True)
+def no_waiting(monkeypatch):
+    monkeypatch.setattr(checker_module, "RETRY_PAUSES", (0.0, 0.0))
 
 
 def sample(name):
@@ -243,6 +248,47 @@ def test_tavily_takes_over_when_exa_fails():
 def test_total_outage_says_it_was_not_checked():
     verdict = run(FakeProduck({}))[0].verdicts[0]
     assert verdict.label == "no_proof" and "wasn't checked" in verdict.reason
+
+
+def test_a_short_outage_is_waited_out():
+    """Seen for real on Jan 1: Produck was down for a minute, then came back."""
+    produck = FakeProduck({})
+    answer = produck.call
+
+    async def call(c):
+        if len(produck.routes) == 2:  # the first look at Exa and Tavily both failed
+            produck.bodies["tavily:post:/search"] = sample("web_tavily_node_lts")
+        return await answer(c)
+
+    produck.call = call
+    verdict = run(produck)[0].verdicts[0]
+    assert verdict.label == "supported"
+    assert [c.ok for c in verdict.calls] == [False, False, False, True]
+
+
+@pytest.mark.parametrize(
+    ("statuses", "down"),
+    [([], False), ([200], False), ([404], False), ([422], False), ([403], False)]
+    + [([None], True), ([503], True), ([403, 504], True), ([503, 200], False)],
+)
+def test_only_outages_are_worth_asking_again(statuses, down):
+    calls = [
+        CallSummary(route_id="a:get:/b", ok=s == 200, status=s, attempts=1, latency_ms=1)
+        for s in statuses
+    ]
+    assert checker_module.was_down(calls) is down
+
+
+def test_a_stuck_service_search_leaves_time_for_the_web(monkeypatch):
+    async def stuck(*_):
+        await asyncio.sleep(60)
+
+    monkeypatch.setattr(checker_module, "discover", stuck)
+    monkeypatch.setattr(checker_module, "DISCOVER_SECONDS", 0.01)
+    verdict = run(FakeProduck({"tavily:post:/search": sample("web_tavily_node_lts")}))[0].verdicts[
+        0
+    ]
+    assert verdict.label == "supported"
 
 
 def test_model_failure_ends_the_check():

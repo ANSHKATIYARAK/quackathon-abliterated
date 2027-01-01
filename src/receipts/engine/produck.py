@@ -13,6 +13,9 @@ from receipts.contracts import Call, CallResult
 MCP_URL = "https://agentic.tryproduck.com/mcp"
 RETRY_STATUS = {408, 425, 429, 500, 502, 503, 504}
 MAX_WAIT = 8.0
+# Lookups answer in 1 to 3 seconds, so a longer wait means the call is stuck. Pages are slower.
+CALL_SECONDS = 12
+PAGE_SECONDS = 25
 CACHE_SECONDS = 600
 CACHE_SIZE = 500
 
@@ -46,7 +49,7 @@ class Produck:
                 "Accept": "application/json, text/event-stream",
                 "MCP-Protocol-Version": "2025-06-18",
             },
-            timeout=httpx.Timeout(25, connect=8),
+            timeout=httpx.Timeout(PAGE_SECONDS, connect=8),
             transport=transport,
         )
         self._tries = tries
@@ -76,10 +79,11 @@ class Produck:
     async def _call_with_retries(self, call: Call) -> CallResult:
         args = {k: v for k, v in call.model_dump().items() if v not in (None, {})}
         code = CALL_JS % json.dumps(args)
+        seconds = PAGE_SECONDS if call.route_id.startswith("firecrawl:") else CALL_SECONDS
         result = CallResult(call=call, ok=False, error="Not tried")
         for attempt in range(1, self._tries + 1):
             try:
-                answer = await self._tool_once("execute", code)
+                answer = await self._tool_once("execute", code, seconds)
             except ProduckError as error:
                 result = CallResult(
                     call=call, ok=False, status=error.status, error=str(error), attempts=attempt
@@ -101,7 +105,7 @@ class Produck:
         code = SEARCH_JS % (json.dumps(query), json.dumps(options))
         for attempt in range(1, self._tries + 1):
             try:
-                answer = await self._tool_once("search", code)
+                answer = await self._tool_once("search", code, CALL_SECONDS)
                 if not isinstance(answer, dict):
                     raise ProduckError("Search returned nothing")
                 return answer.get("candidates") or answer.get("providers") or []
@@ -116,7 +120,7 @@ class Produck:
         if attempt < self._tries:
             await asyncio.sleep(min(seconds or self._backoff * 2 ** (attempt - 1), MAX_WAIT))
 
-    async def _tool_once(self, tool: str, code: str) -> Any:
+    async def _tool_once(self, tool: str, code: str, seconds: float = PAGE_SECONDS) -> Any:
         request = {
             "jsonrpc": "2.0",
             "id": 1,
@@ -125,7 +129,9 @@ class Produck:
         }
         try:
             async with self._limit:
-                response = await self._http.post(MCP_URL, json=request)
+                response = await self._http.post(
+                    MCP_URL, json=request, timeout=httpx.Timeout(seconds, connect=8)
+                )
         except httpx.TimeoutException as error:
             raise ProduckError("Produck took too long to answer") from error
         except httpx.HTTPError as error:

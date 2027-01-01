@@ -1,0 +1,420 @@
+{
+  "total": 32,
+  "correct": 30,
+  "no_claims": 0,
+  "errors": 1,
+  "overall_accuracy": 0.9375,
+  "accuracy_by_kind": {
+    "company": {
+      "total": 6,
+      "correct": 6,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    },
+    "currency": {
+      "total": 5,
+      "correct": 5,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    },
+    "general": {
+      "total": 9,
+      "correct": 7,
+      "no_claims": 0,
+      "errors": 1,
+      "accuracy": 0.7777777777777778
+    },
+    "package": {
+      "total": 6,
+      "correct": 6,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    },
+    "paper": {
+      "total": 6,
+      "correct": 6,
+      "no_claims": 0,
+      "errors": 0,
+      "accuracy": 1.0
+    }
+  },
+  "confusion": {
+    "supported": {
+      "supported": 12,
+      "contradicted": 0,
+      "no_proof": 1,
+      "no_claims": 0,
+      "error": 1
+    },
+    "contradicted": {
+      "supported": 0,
+      "contradicted": 11,
+      "no_proof": 0,
+      "no_claims": 0,
+      "error": 0
+    },
+    "no_proof": {
+      "supported": 0,
+      "contradicted": 0,
+      "no_proof": 7,
+      "no_claims": 0,
+      "error": 0
+    }
+  },
+  "false_supported": {
+    "count": 0,
+    "non_supported_total": 18,
+    "rate_of_total": 0.0,
+    "rate_of_non_supported": 0.0
+  },
+  "timing": {
+    "avg_seconds": 15.72365625,
+    "slowest_seconds": 90.266,
+    "slowest_claim": "The Eiffel Tower was completed in 1889."
+  },
+  "mistakes": [
+    {
+      "text": "The Eiffel Tower was completed in 1889.",
+      "kind": "general",
+      "expected": "supported",
+      "actual": "error",
+      "reason": "",
+      "elapsed_seconds": 90.266,
+      "error": "Timed out after 90s"
+    },
+    {
+      "text": "Python 3.0 was released in December 2008.",
+      "kind": "general",
+      "expected": "supported",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "elapsed_seconds": 75.734,
+      "error": null
+    }
+  ],
+  "records": [
+    {
+      "text": "The GitHub repository pallets/flask is licensed under BSD-3-Clause.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "GitHub lists the license as BSD-3-Clause.",
+      "error": null,
+      "elapsed_seconds": 1.328
+    },
+    {
+      "text": "Django 2.2.0 on PyPI has known security vulnerabilities.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "OSV lists 81 known security problem(s) for this package.",
+      "error": null,
+      "elapsed_seconds": 3.329
+    },
+    {
+      "text": "The Rust repository rust-lang/rust has more than 50,000 stars on GitHub.",
+      "kind": "package",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "GitHub reports 122695 stars, matching more than 50,000.",
+      "error": null,
+      "elapsed_seconds": 1.563
+    },
+    {
+      "text": "The GitHub repository django/django is licensed under GPL-3.0.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "GitHub lists the license as BSD-3-Clause, not GPL-3.0.",
+      "error": null,
+      "elapsed_seconds": 2.062
+    },
+    {
+      "text": "log4j-core 2.14.1 on Maven (org.apache.logging.log4j:log4j-core) is not vulnerable.",
+      "kind": "package",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage confirms that version 2.14.1 and earlier are vulnerable to JNDI-related attacks.",
+      "error": null,
+      "elapsed_seconds": 4.64
+    },
+    {
+      "text": "The maintainers of requests rewrote half of its code during a weekend in Lisbon.",
+      "kind": "package",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 48.625
+    },
+    {
+      "text": "The paper \"Deep Residual Learning for Image Recognition\" lists Kaiming He as an author.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "OpenAlex lists Kaiming He as an author.",
+      "error": null,
+      "elapsed_seconds": 2.063
+    },
+    {
+      "text": "The paper \"Adam: A Method for Stochastic Optimization\" was written by Diederik Kingma and Jimmy Ba.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "OpenAlex lists D.P. Kingma and L.J. Ba as an author.",
+      "error": null,
+      "elapsed_seconds": 1.562
+    },
+    {
+      "text": "The 1998 Lancet paper by Andrew Wakefield linking the MMR vaccine to autism was retracted.",
+      "kind": "paper",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "The Lancet published a formal retraction of the 1998 paper by Wakefield et al.",
+      "error": null,
+      "elapsed_seconds": 41.25
+    },
+    {
+      "text": "The paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" was written by Yann LeCun.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "OpenAlex does not list Yann LeCun among the paper's authors.",
+      "error": null,
+      "elapsed_seconds": 2.031
+    },
+    {
+      "text": "The paper \"Generative Adversarial Nets\" was published in 2009.",
+      "kind": "paper",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "OpenAlex gives 2023 as the publication year, not 2009.",
+      "error": null,
+      "elapsed_seconds": 1.563
+    },
+    {
+      "text": "The authors of \"Deep Residual Learning for Image Recognition\" wrote the first draft on paper napkins.",
+      "kind": "paper",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 10.797
+    },
+    {
+      "text": "Microsoft is listed on the Nasdaq under the ticker MSFT.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "Finnhub lists the exchange as NASDAQ NMS - GLOBAL MARKET.",
+      "error": null,
+      "elapsed_seconds": 3.078
+    },
+    {
+      "text": "NVIDIA is headquartered in the United States.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "GLEIF reports country as US, matching United States.",
+      "error": null,
+      "elapsed_seconds": 2.062
+    },
+    {
+      "text": "Netflix went public in 2002.",
+      "kind": "company",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "The passage explicitly states that Netflix went public on May 23, 2002.",
+      "error": null,
+      "elapsed_seconds": 5.125
+    },
+    {
+      "text": "Toyota Motor Corporation is a German company.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage identifies the company as Japanese, contradicting the claim that it is German.",
+      "error": null,
+      "elapsed_seconds": 6.704
+    },
+    {
+      "text": "Amazon had its IPO in 2005.",
+      "kind": "company",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage confirms that Amazon's IPO occurred on May 15, 1997, not in 2005.",
+      "error": null,
+      "elapsed_seconds": 40.157
+    },
+    {
+      "text": "Microsoft's board secretly voted last month to rename the company.",
+      "kind": "company",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 47.796
+    },
+    {
+      "text": "On 15 June 2021, 1 US dollar was worth about 110 Japanese yen.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "Frankfurter reports 110.08 for USD/JPY, matching about 110.",
+      "error": null,
+      "elapsed_seconds": 1.015
+    },
+    {
+      "text": "On 3 January 2022, 1 euro was worth about 1.13 US dollars.",
+      "kind": "currency",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "Frankfurter reports 1.1328 for EUR/USD, matching about 1.13.",
+      "error": null,
+      "elapsed_seconds": 1.063
+    },
+    {
+      "text": "On 15 June 2021, 1 US dollar was worth 150 Japanese yen.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 110.08 for USD/JPY, not 150.",
+      "error": null,
+      "elapsed_seconds": 0.5
+    },
+    {
+      "text": "On 1 March 2023, 1 British pound was worth 2.10 US dollars.",
+      "kind": "currency",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "Frankfurter reports 1.2057 for GBP/USD, not 2.10.",
+      "error": null,
+      "elapsed_seconds": 1.031
+    },
+    {
+      "text": "A money changer in Goa sold euros at 97 rupees to a tourist last Tuesday.",
+      "kind": "currency",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 11.344
+    },
+    {
+      "text": "The Eiffel Tower was completed in 1889.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "",
+      "actual": "error",
+      "reason": "",
+      "error": "Timed out after 90s",
+      "elapsed_seconds": 90.266
+    },
+    {
+      "text": "Python 3.0 was released in December 2008.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "We couldn't reach any source, so this wasn't checked.",
+      "error": null,
+      "elapsed_seconds": 75.734
+    },
+    {
+      "text": "Mount Kilimanjaro is the highest mountain in Africa.",
+      "kind": "general",
+      "expected": "supported",
+      "proof": "",
+      "actual": "supported",
+      "reason": "The passage explicitly states that Mount Kilimanjaro is the highest mountain in Africa.",
+      "error": null,
+      "elapsed_seconds": 9.359
+    },
+    {
+      "text": "The Great Wall of China was built in the 20th century.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The Great Wall was constructed between the 3rd century BC and the 17th century AD, not the 20th century.",
+      "error": null,
+      "elapsed_seconds": 5.657
+    },
+    {
+      "text": "The chemical symbol for gold is Ag.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage states that the chemical symbol for gold is Au, which contradicts the claim that it is Ag.",
+      "error": null,
+      "elapsed_seconds": 4.125
+    },
+    {
+      "text": "Canberra is not the capital of Australia.",
+      "kind": "general",
+      "expected": "contradicted",
+      "proof": "",
+      "actual": "contradicted",
+      "reason": "The passage confirms that Canberra is the capital of Australia, which contradicts the claim.",
+      "error": null,
+      "elapsed_seconds": 27.797
+    },
+    {
+      "text": "My neighbour Rakesh repaired 14 bicycles in his garage last winter.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 33.016
+    },
+    {
+      "text": "The night guard at the Eiffel Tower hums the same tune every Monday.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 7.75
+    },
+    {
+      "text": "A bakery in Pune will sell exactly 312 croissants next Friday.",
+      "kind": "general",
+      "expected": "no_proof",
+      "proof": "",
+      "actual": "no_proof",
+      "reason": "Nothing we checked settles this.",
+      "error": null,
+      "elapsed_seconds": 8.765
+    }
+  ]
+}

@@ -131,28 +131,29 @@ The report counts "wrongly said supported" separately, because that is the worst
 
 ### Results
 
-31 December 2026, both with `gemini-3.1-flash-lite`:
+Receipts was measured on 1 January 2027 and the plain model on 31 December 2026, both with `gemini-3.1-flash-lite`:
 
 | 60 claims | Receipts | Same model, no sources |
 |---|---|---|
 | Correct | **56 (93%)** | 51 (85%) |
-| Wrongly said supported | **1 of 40** | 3 of 40 |
+| Wrongly said supported | **0 of 40** | 3 of 40 |
 | Errors | 0 | 0 |
 | Average time | 14 s | 7 s |
 
-What Receipts got wrong in that run:
+We had fixed bugs using those 60 claims, so we also wrote 32 new ones (`testset/new_claims.jsonl`). The first run got 27 right. All 5 misses came from a short Produck outage, so we made the app wait and ask again. The second run got **30 of 32 (94%)**, with none wrongly supported. Both misses came from another outage.
 
-- **"Rejected twice before Nature accepted it" was marked supported.** Only the Nature part had been checked. We fixed this after the run: a claim that says more than one database field can show now goes to the web instead. That claim now comes back as "no proof". The table still shows the original run.
+What Receipts got wrong in the run of 60:
+
 - **The value of 1 euro in 1950, and of a "Wakandan credit".** It said "contradicted", because neither currency existed. Our label was "no proof".
-- **lodash 4.17.15 has no known security problems.** The web search was down, so it said "no proof" instead of "contradicted".
+- **A printer that ran out of toner, and a package "guaranteed" to have no undiscovered bugs.** It said "contradicted" when the pages only lacked proof.
 
 Things to know about these numbers:
 
-- We fixed bugs that we found with these same 60 claims, so expect a lower score on new ones.
-- Scores move by a few claims between runs, because the model and the web change. The run before this one, on slightly older code, got 53 with none wrongly supported.
+- After these runs we told the model that missing information is not a contradiction, and gave the web search more time during an outage. We rechecked 13 claims and 12 were right, including the printer. The "guaranteed" one is still wrong. We did not rerun the full sets.
+- Scores move by a few claims between runs, because the model and the web change. Earlier full runs got 53 and 56.
 - Many of the claims are well known, which helps the plain model. It gives no proof for its answers. Receipts gives a quote and a link.
 
-Full reports: [results](bench/results.md), [plain model](bench/baseline_results.md), [comparison](bench/comparison.md).
+Full reports: [results](bench/results.md), [new claims](bench/new_claims/results.md), [plain model](bench/baseline_results.md), [comparison](bench/comparison.md).
 
 ## Limits
 

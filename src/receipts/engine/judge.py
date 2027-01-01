@@ -19,6 +19,8 @@ Return the passages that settle the claim, best first, at most 3:
 - contradicts: the passage states something that cannot be true if the claim is true
 - To contradict, the passage must be about the very same person, company or thing. A passage that
   is about a similar one, or that just does not mention it, settles nothing.
+- Missing information never contradicts. A passage that says nothing about the event, or that says
+  something is unknown or not guaranteed, leaves the claim open.
 - Leave out passages that are only related, that are about something else with a similar name, or
   that leave any part of the claim open. An empty list is a good answer.
 - Check every number, date, name and "not". A passage that fits only part of a claim does not
